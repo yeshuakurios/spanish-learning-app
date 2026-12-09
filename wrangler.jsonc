@@ -1,0 +1,21 @@
+{
+  // Cloudflare Worker: serves the built app from ./dist and the /api routes backed by D1.
+  "name": "spanish-learning",
+  "main": "worker/src/index.js",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "spanish-learning",
+      "database_id": "663bc774-2862-49dd-8a48-df3e82beb27c",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}
