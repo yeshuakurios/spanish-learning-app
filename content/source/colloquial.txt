@@ -1,0 +1,125 @@
+# Colloquial Mexican overrides: standard word :: colloquial forms | note
+# Shown on the card next to the standard word. Keys match the headword (accents and case ignored).
+# Register notes matter: "güey/wey" is very informal, avoid it with in-laws and at work.
+
+amigo :: cuate, compa, primo, carnal | Mexicans say cuate or compa for "buddy"; primo/carnal are slangy, same-age friends
+amigos :: cuates, compas, primos | Same register as amigo
+hombre :: wey, chavo | Wey (güey) is very informal and can sound rude outside family and close friends
+mujer :: mi vieja | Affectionate and casual; mi esposa is the neutral choice, mi señora with her parents | Mi vieja = my wife/old lady, casual; mi esposa is the neutral choice, mi señora with her parents
+niño :: chamaco, chavo | Chamaco/chamaca is the everyday Mexican word for a kid
+niña :: chamaca, chava | Chamaca is the everyday Mexican word for a kid
+chico :: chavo | In Spain "chico/tío" are casual; in Mexico use chavo
+chica :: chava | In Spain "chica" is casual; in Mexico use chava
+dinero :: lana, varo, feria | Lana and varo are everyday slang for money
+trabajo :: chamba | Chamba is the everyday word for "job" in Mexico
+trabajar :: chambear | Chambear is "to work (a job)" in casual speech
+mamá :: amá, jefa | Kids say amá; "jefa" is affectionate, casual
+papá :: apá, jefe | Kids say apá; "jefe" is casual for dad
+hija :: mija | Mija is the affectionate, everyday way to say "my daughter"
+hijo :: mijo | Mijo is the affectionate, everyday way to say "my son"
+coche :: carro | Mexico says carro, Spain says coche
+autobús :: camión | Mexico says camión for bus
+ordenador :: computadora, compu | Mexico says computadora or compu
+celular :: cel | Mexico says celular; cel is casual
+móvil :: celular, cel | Mexico says celular
+nevera :: refri, refrigerador | Refri is everyday Mexican speech
+gafas :: lentes | Mexico says lentes for glasses
+zumo :: jugo | Mexico says jugo for juice
+patata :: papa | Mexico says papa for potato
+almuerzo :: lonche | Lonche is Mexican for the midday meal
+cerveza :: chela, chelita | Chela is everyday Mexican slang for beer
+hablar :: platicar | Platicar is the normal word for chatting in Mexico
+conversar :: platicar | Platicar is the normal word for chatting in Mexico
+coger :: agarrar | Coger is vulgar in Mexico; always say agarrar
+tomar :: agarrar | Agarrar = to grab or take something physically. Tomar still means "to drink" (tomar café)
+conducir :: manejar | Mexico says manejar for driving
+aparcar :: estacionar | Mexico says estacionar for parking
+tirar :: aventar | Aventar is "to throw" in Mexican speech
+ayudar :: echar la mano | "Échame la mano" = give me a hand
+cuidado :: aguas | Aguas! = watch out
+ahora :: ahorita, orita | Ahorita = right now or in a bit; orita is shorter and casual
+ahora mismo :: ahorita mismo | Same meaning, more casual
+pronto :: ya mero | Ya mero = almost / any moment now
+más tarde :: al rato | Al rato = a while later, could be hours
+un poco :: un chin | Un chin = a little bit
+mucho :: un chingo, harto | Harto = a lot. Un chingo is vulgar-ish, keep it for friends
+mucho tiempo :: un rato | Un rato = a while
+hola :: ¿qué onda?, ¿qué hubo? | Casual greetings; ¿Qué onda? is "what's up?"
+¿qué tal? :: ¿qué onda?, ¿cómo andas? | ¿Cómo andas? = how are you doing, casual
+¿cómo estás? :: ¿cómo andas?, ¿qué tal todo? | ¿Cómo andas? is the everyday Mexican version
+genial :: padrísimo, chido | Padre and chido are everyday Mexican for "great, cool"
+bonito :: padre, chido | Qué padre = how cool/nice
+sí :: sí, simón, órale | Simón = yes, very casual
+no :: nel, nop | Nel = no, very casual Mexican
+de acuerdo :: va, órale, simón | Va = "okay, deal"
+vale :: va, órale | Va is the Mexican "okay"; vale is Spain's
+¿de verdad? :: ¿neta?, ¿en serio?, ¿a poco? | ¿Neta? = really? (from la neta, the truth)
+la verdad :: la neta | La neta = honestly, the truth
+¿qué? :: ¿mande?, ¿qué onda? | ¿Mande? = "what?" when you didn't catch it, polite and everyday
+cansado :: muerto, muerta | Estoy muerto/a = I'm wiped out, very casual
+cansada :: muerta | Estoy muerta = I'm wiped out, very casual
+rápido :: rápido, a la de ya | A la de ya = right now, casual
+perdón :: perdón, disculpa | Perdón works everywhere; disculpa is informal
+lo siento :: perdón, ya sé, me equivoqué | Lo siento is fine; ya sé = "I know, sorry"
+hambre :: muerto de hambre | Estoy muerto de hambre = starving
+gracias :: gracias, mil gracias, eres un amor | Eres un amor = "you're a sweetheart"
+de nada :: no hay de qué, ¡nada que ver! | Casual replies to thanks
+difícil :: difícil, no es fácil | Difficult is standard in Mexico too
+entonces :: entonces pues, pues | Pues is the everyday Mexican filler
+beber :: tomar | Tomar is the everyday Mexican word for "to drink" (tomar agua, tomar un café)
+necesitar :: ocupar | Ocupar = to need (te ocupo = I need you), very Mexican
+por favor :: porfa, por fa | Porfa is the casual spoken form
+entender :: captar | ¿Me captas? = do you get me? Casual
+estoy cansado :: estoy muerto, estoy hecho polvo | Muerto or hecho polvo = wiped out, casual
+estoy cansada :: estoy muerta, estoy hecha polvo | Muerta or hecha polvo = wiped out, casual
+para :: pa' | Pa' is the casual contraction, normal in speech but not in writing
+¿qué te pasa? :: ¿qué te pasó?, ¿qué onda? | Casual ways to ask what's wrong
+te ves muy bien :: te ves padre, te ves chido | Padre and chido are everyday Mexican compliments
+mismo :: igualito | Igualito = exactly the same, casual
+dentro :: adentro | Mexicans say adentro for inside
+fuera :: afuera | Mexicans say afuera for outside
+tal vez :: a lo mejor | A lo mejor = maybe, very common in Mexico
+quizás :: a lo mejor | A lo mejor = maybe, very common in Mexico
+dormir :: echarse un sueñito | Echarse un sueñito = take a little nap
+encender :: prender | Mexicans say prender for turning on lights or the stove
+chico / chica :: chiquito, chiquita | The Mexican diminutive is much more common than chico for small
+gordo :: gordito, gordita | Affectionate with family, hurtful to strangers. Use with care
+flaco :: flaquito | Affectionate with family. Use with care
+viejo :: viejito | Affectionate for elderly people
+fácil :: pan comido | Pan comido = easy as pie
+amable :: buena onda | Buena onda = nice, friendly person
+antipático :: gacho | Gacho = unpleasant or mean (Mexican slang)
+cobarde :: rajón | Rajón = chicken, coward (Mexican slang). Playful with friends, insulting otherwise
+trabajador :: chambeador | Chambeador = hard worker (Mexican slang)
+listo :: pilas | Estar pilas = alert, sharp (Mexican)
+avergonzado :: apenado | Apenado = embarrassed, very common in Mexico
+vergüenza :: pena | Me da pena = I'm embarrassed (very Mexican)
+agotado :: muerto, hecho polvo | Casual ways to say wiped out
+gripe :: gripa | Mexico says la gripa for the flu or a bad cold
+estómago :: panza | Panza = belly, casual
+picante :: picoso | Mexicans say picoso for spicy food
+el tomate / jitomate :: jitomate | Mexico says jitomate for the red tomato; tomate is the green tomatillo
+enchufe :: contacto | Mexico says contacto for a wall outlet
+televisión :: tele | La tele = the TV, very everyday
+control remoto :: control | El control = the remote
+aire acondicionado :: aire | El aire = air conditioning, casual
+champú :: shampoo | Mexicans often say shampoo
+excusado :: baño | Mexico says baño for toilet
+comida :: comida | In Mexico, la comida is the big afternoon meal
+abuela :: abuelita, abue | Abuelita is affectionate; abue is casual
+abuelo :: abuelito, abue | Abuelito is affectionate; abue is casual
+primo :: primo, cuate | Mexicans say primo for buddy as well as cousin
+amiga :: cuata, comadre | Cuate works for either gender; comadre is affectionate for a close female friend
+esposo :: marido, mi viejo | Mi viejo = my husband, casual
+padres :: papás | Los papás = parents, very common in Mexico
+hijos :: mijos, chamacos | Chamacos = kids, everyday Mexican
+sueldo :: quincena | La quincena = paycheck (Mexican slang for biweekly pay)
+supermercado :: súper | Mexicans say el súper
+barrio :: colonia | In Mexico, colonia is the neighborhood word
+recto :: derecho | Mexicans say derecho for straight ahead
+universidad :: uni | Uni is casual
+matemáticas :: mates | Mates = math, casual
+pluma :: bolígrafo | Mexicans say bolígrafo for ballpoint pen
+aproximadamente :: más o menos | Más o menos = roughly, very casual
+luego :: luego luego | Luego luego = right away, very Mexican
+enseguida :: ahorita, luego luego | Mexicans use ahorita or luego luego for right away
