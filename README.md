@@ -54,6 +54,10 @@ For development with hot reload, run `npm run dev` (Vite proxies `/api` to port 
 
 ## Deploy to Cloudflare
 
+**Merging to `main` deploys automatically.** The Deploy workflow (`.github/workflows/deploy.yml`) runs the tests, applies new D1 migrations, then deploys the Worker. If the tests fail, nothing ships. You can also start it by hand from the Actions tab. It needs the repository secrets `CLOUDFLARE_API_KEY` and `CLOUDFLARE_ACCOUNT_ID`. Migrations are append-only and run against the live database on every deploy, so write each one to be safe to apply while the old version is still serving.
+
+To deploy from your own machine instead:
+
 The D1 database `spanish-learning` already exists in the Cloudflare account (its id is in `wrangler.jsonc`). From a machine with Wrangler logged in:
 
     npx wrangler login                                  # once, in a browser

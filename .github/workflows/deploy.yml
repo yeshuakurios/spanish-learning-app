@@ -1,11 +1,18 @@
-# Manual deploy: applies any new D1 migrations, then builds and deploys the Worker.
-# Start it from the Actions tab (Run workflow). It never runs on push.
+# Deploys on every push to main (that is, every merged PR), and can still be started by hand from
+# the Actions tab (Run workflow). Order: run the tests, apply any new D1 migrations, then build and
+# deploy the Worker. If the tests fail nothing is deployed. Deploys queue one at a time, never overlap.
 # Needs two repository secrets: CLOUDFLARE_API_KEY (a Cloudflare credential with Workers and D1 edit access)
 # and CLOUDFLARE_ACCOUNT_ID.
 name: Deploy
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -20,6 +27,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Run the tests
+        run: npm test
       - name: Apply database migrations
         run: npx wrangler d1 migrations apply spanish-learning --remote
         env:
