@@ -10,7 +10,7 @@ import { handleApi } from '../worker/src/api.js';
 import { hashPassword } from '../worker/src/password.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const MIGRATION = ['0001_init.sql', '0002_course_and_name_login.sql']
+const MIGRATION = ['0001_init.sql', '0002_course_and_name_login.sql', '0003_tested_out.sql']
   .map(f => readFileSync(join(here, '../worker/migrations', f), 'utf8'))
   .join('\n');
 const T0 = Date.UTC(2026, 11, 9, 12, 0, 0);
@@ -191,6 +191,32 @@ test('sync stores cards and days, and another device pulls them', async () => {
   const pulled = await (await handleApi(json('/api/sync', { cards: [], days: [], since: 0 }, laptop), env, T0 + 1000)).json();
   assert.deepEqual(pulled.cards.map(c => c.id).sort(), ['casa', 'hola']);
   assert.equal(pulled.days[0].completed, T0);
+});
+
+test('a day passed by the test-out is stored and pulled back as tested out', async () => {
+  const phone = await signIn('me', 'my-password-123');
+  await handleApi(json('/api/sync', {
+    cards: [],
+    days: [{ day: 1, wordsDone: 10, grammarDone: 1, sayDone: 0, completed: null, testedOut: true, updated: T0 }],
+    since: 0,
+  }, phone), env, T0);
+  // A later write from a device that does not know about the test-out must not clear it.
+  await handleApi(json('/api/sync', {
+    cards: [], days: [{ day: 1, wordsDone: 10, grammarDone: 1, sayDone: 1, completed: T0 + 1, updated: T0 + 1 }], since: 0,
+  }, phone), env, T0 + 1);
+  const laptop = await signIn('me', 'my-password-123');
+  const pulled = await (await handleApi(json('/api/sync', { cards: [], days: [], since: 0 }, laptop), env, T0 + 2000)).json();
+  assert.equal(pulled.days[0].testedOut, true);
+  assert.equal(pulled.days[0].completed, T0 + 1);
+});
+
+test('a lesson day is not marked tested out', async () => {
+  const phone = await signIn('me', 'my-password-123');
+  await handleApi(json('/api/sync', {
+    cards: [], days: [{ day: 2, wordsDone: 10, grammarDone: 1, sayDone: 1, completed: T0, updated: T0 }], since: 0,
+  }, phone), env, T0);
+  const pulled = await (await handleApi(json('/api/sync', { cards: [], days: [], since: 0 }, phone), env, T0 + 1000)).json();
+  assert.equal(pulled.days.find(d => d.day === 2).testedOut, false);
 });
 
 test('last write wins: an older update never overwrites a newer one', async () => {

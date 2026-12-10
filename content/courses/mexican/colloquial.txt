@@ -123,3 +123,45 @@ pluma :: bolígrafo | Mexicans say bolígrafo for ballpoint pen
 aproximadamente :: más o menos | Más o menos = roughly, very casual
 luego :: luego luego | Luego luego = right away, very Mexican
 enseguida :: ahorita, luego luego | Mexicans use ahorita or luego luego for right away
+
+# Added with the test-out and frequency order: everyday Mexican forms for high-frequency words.
+muy :: re | "Re" is the everyday Mexican intensifier: re bien, re bonito, re chido.
+qué bien :: qué padre, qué chido | "Qué chido" and "qué padre" are everyday for "that's great".
+qué bueno :: qué padre, qué chido | "Qué chido" and "qué padre" are everyday for "that's good".
+perfecto :: chido, perfecto | "Chido" means cool or great in everyday Mexican.
+bueno :: pues, órale | "Pues" is the everyday filler. "¿Bueno?" is how Mexicans answer the phone.
+no hay de qué :: de nada, no hay bronca | "De nada" is the everyday reply to thanks. "No hay bronca" means no problem.
+no sé :: ni idea | "Ni idea" is everyday for "no idea".
+qué va :: nel, qué va | "Nel" is casual Mexican for "no way".
+ni hablar :: nel, ni madres | "Nel" is casual for no. "Ni madres" is stronger, for friends only.
+vaya :: híjole, órale | "Híjole" is the everyday Mexican exclamation for wow or oh no.
+ay :: híjole, ay | "Híjole" is the everyday Mexican "oh no" or "wow".
+claro :: sale, órale, claro | "Sale" and "órale" mean okay or sure among friends.
+después :: luego, al rato | "Luego" is the everyday word for later. "Al rato" means in a little while.
+a lo mejor :: capaz, quién sabe | "Capaz" means maybe in everyday Mexican speech.
+en serio :: neta, en serio | "¿Neta?" is everyday Mexican for "for real?"
+bastante :: harto | "Harto" means a lot in everyday Mexican: harto frío.
+un montón :: un chorro, un chingo | "Un chorro" is everyday for a lot. "Un chingo" is rougher, for friends only.
+gracioso :: chistoso | "Chistoso" is the everyday Mexican word for funny.
+bajo :: chaparro | "Chaparro" is the everyday Mexican word for short (height).
+la mentira :: cuento, mentira | "Puro cuento" means all talk, a made-up story.
+tener cuidado :: ojo, con cuidado | "Ojo" is the everyday Mexican warning: be careful.
+no te preocupes :: no pasa nada, tranqui | "No pasa nada" is everyday for "it's fine".
+tranquilo :: tranqui | "Tranqui" is everyday Mexican for calm or chill.
+la cosa :: chunche, cosa | "Chunche" is casual for a thing or stuff.
+tener hambre :: traer hambre | Mexicans say "traer hambre" for being hungry.
+Tengo sueño :: traigo sueño | Mexicans say "traigo sueño" for "I'm sleepy".
+el teléfono :: cel, celular | Mexicans say "celular" or "cel" for a phone.
+la tienda :: tiendita, changarro | "Tiendita" and "changarro" are everyday for a small corner shop.
+cariño :: mi amor, mi cielo | "Mi amor" and "mi cielo" are warm everyday terms.
+hasta mañana :: nos vemos mañana | "Nos vemos" is the everyday Mexican goodbye.
+hasta luego :: nos vemos | "Nos vemos" is the everyday Mexican goodbye.
+buenos días :: buenas, ¿qué onda? | "Buenas" is the casual Mexican hello at any time of day.
+mi esposa :: mi vieja, mi señora | "Mi vieja" is casual for "my wife". "Mi señora" is what parents use.
+
+# At-work words: everyday Mexican forms for the work unit.
+el trabajo :: la chamba | "Chamba" is the everyday Mexican word for a job.
+el jefe :: el patrón | "Patrón" is casual Mexican for a boss or owner. Use jefe at work.
+el sueldo :: la quincena | "La quincena" is the pay you get every two weeks.
+el colega :: el compa | "Compa" is casual for a work buddy.
+el formulario :: la forma | Mexicans say "la forma" for a form to fill out.

@@ -12,6 +12,11 @@ function pickVoice() {
   return cachedVoice;
 }
 
+/** True when the device can read Spanish aloud (used to decide whether to ask listening questions). */
+export function canSpeak() {
+  return typeof window !== 'undefined' && Boolean(window.speechSynthesis) && typeof SpeechSynthesisUtterance !== 'undefined' && Boolean(pickVoice());
+}
+
 export function speak(text) {
   const synth = window.speechSynthesis;
   if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return false;

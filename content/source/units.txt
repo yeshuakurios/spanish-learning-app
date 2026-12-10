@@ -1,0 +1,60 @@
+# Units, in order. Format: number :: title :: part (home or work) [:: lessons, default 5].
+# Lessons 1-281 are at home (the 2,810 home words, most frequent first); 282-291 are at work.
+1 :: Hola and the sounds of Spanish :: home
+2 :: Gender, adjectives and ser or estar :: home
+3 :: Tener, querer and ir a :: home
+4 :: Stem changes and gustar :: home
+5 :: Me, te, le and telling time :: home
+6 :: Preterite and imperfect :: home
+7 :: Past, perfect and ya :: home
+8 :: The future and obligations :: home
+9 :: How long, saber and hay :: home
+10 :: Reflexives and possessives :: home
+11 :: Object pronouns and tú commands :: home
+12 :: Usted and nosotros commands, comparisons :: home
+13 :: Superlatives and the subjunctive :: home
+14 :: Subjunctive triggers :: home
+15 :: Would, please and if :: home
+16 :: Reported speech and negatives :: home
+17 :: Contrast and connectors :: home
+18 :: Gerunds, dates and numbers :: home
+19 :: Plurals, fillers and meanings :: home
+20 :: Shortcuts and review :: home
+21 :: Everyday questions and starting points :: home
+22 :: Every day, asking and small contractions :: home
+23 :: Small words with big jobs :: home
+24 :: Adjectives and adverbs :: home
+25 :: Verbs with built-in prepositions :: home
+26 :: Habits and ongoing actions :: home
+27 :: Articles where English has none :: home
+28 :: Verbs with spelling changes :: home
+29 :: Pronoun details :: home
+30 :: Se in all its jobs :: home
+31 :: More past tenses :: home
+32 :: Guessing and what would have been :: home
+33 :: The subjunctive in descriptions and doubts :: home
+34 :: Conditions and time triggers :: home
+35 :: The subjunctive in the past :: home
+36 :: Commands with pronouns :: home
+37 :: Comparing amounts :: home
+38 :: Numbers in real life :: home
+39 :: Questions and exclamations :: home
+40 :: Weather and results :: home
+41 :: Feelings :: home
+42 :: Prepositions :: home
+43 :: Linking ideas :: home
+44 :: Relative pronouns :: home
+45 :: Conversation tools :: home
+46 :: Diminutives and augmentatives :: home
+47 :: Verbs with many jobs :: home
+48 :: Pairs that confuse :: home
+49 :: Spelling that changes meaning :: home
+50 :: Time expressions :: home
+51 :: How family really talks, part 1 :: home
+52 :: How family really talks, part 2 :: home
+53 :: Telling a story :: home
+54 :: Making plans :: home
+55 :: Fine points :: home
+56 :: Choosing well: review :: home :: 6
+57 :: At work: people and jobs :: work
+58 :: At work: requests, email and deadlines :: work

@@ -36,7 +36,7 @@ function persist() {
 export const cards = () => state.cards;
 
 export function dayRow(day) {
-  return state.days[day] ?? { day, wordsDone: 0, grammarDone: 0, sayDone: 0, completed: null, updated: 0 };
+  return state.days[day] ?? { day, wordsDone: 0, grammarDone: 0, sayDone: 0, completed: null, testedOut: false, updated: 0 };
 }
 
 export function allDayRows() {
@@ -50,15 +50,23 @@ function saveCard(card) {
   return card;
 }
 
-/** Accept a new word: it becomes a card that is first reviewed tomorrow. */
-export function learnWord(id, day, now) {
+/**
+ * Start a card for a word, grammar rule (g-<lesson>) or practice question (p-<lesson>-<n>).
+ * First review is tomorrow unless firstDueMin says otherwise. A card that exists is left alone.
+ */
+export function learnCard(id, day, now, firstDueMin, reps) {
   if (state.cards[id]) return state.cards[id];
-  return saveCard(newCard(id, day, now));
+  return saveCard(newCard(id, day, now, firstDueMin, reps));
 }
 
-export function reviewWord(id, g, now) {
+/** Accept a new word: it becomes a card that is first reviewed tomorrow. */
+export const learnWord = (id, day, now) => learnCard(id, day, now);
+
+export function reviewCard(id, g, now) {
   return saveCard(grade(state.cards[id], g, now));
 }
+
+export const reviewWord = reviewCard;
 
 /** Merge a partial update into a day's progress; marks it completed when all parts are done. */
 export function updateDay(day, patch, now) {
@@ -78,7 +86,7 @@ const wireCard = c => ({
 });
 const wireDay = d => ({
   day: d.day, wordsDone: d.wordsDone, grammarDone: d.grammarDone, sayDone: d.sayDone,
-  completed: d.completed, updated: d.updated,
+  completed: d.completed, testedOut: Boolean(d.testedOut), updated: d.updated,
 });
 
 /** Push dirty rows, then merge whatever the server has that is newer than our copy. */
