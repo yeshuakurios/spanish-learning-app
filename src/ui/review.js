@@ -7,7 +7,7 @@ import { dueCards } from '../lib/srs.js';
 import { cardKind, interleave, shuffled, wordMode } from '../lib/items.js';
 import { normalizeAnswer } from '../lib/plan.js';
 import { canSpeak, speak } from '../lib/speech.js';
-import { ctx } from './context.js';
+import { ctx, cheer } from './context.js';
 import { button, h, mount, sheet, speakButton } from './dom.js';
 import { page } from './shell.js';
 
@@ -79,7 +79,7 @@ function wordQuestion({ card, word, onDone }) {
   const mode = wordMode(card, canSpeak());
   const { feedback, next, reveal } = questionFrame(onDone);
   const answerText = `“${word.es}”${word.colloquial ? ` (colloquial: ${word.colloquial})` : ''}`;
-  const result = right => reveal(right, right ? '¡Qué padre! Got it.' : `Not quite. It's ${answerText}.`);
+  const result = right => reveal(right, right ? `${cheer()} Got it.` : `Not quite. It's ${answerText}.`);
   let prompt;
   let body;
   if (mode === 'pick') {
