@@ -12,7 +12,7 @@ import { currentDay, isComplete, normalizeAnswer } from '../lib/plan.js';
 import { KNEW_MIN } from '../lib/srs.js';
 import { grammarId, shuffled, staggerMin } from '../lib/items.js';
 import { PASS_RATIO, QUESTIONS, passMark, sampleUnitTest, scoreUnit } from '../lib/unit-test.js';
-import { ctx } from './context.js';
+import { ctx, cheer } from './context.js';
 import { button, h, mount, progressBar, sheet } from './dom.js';
 import { page } from './shell.js';
 import { acceptedAnswers } from './review.js';
@@ -127,7 +127,7 @@ class UnitTest {
             check.disabled = true;
             input.disabled = true;
             const right = acceptedAnswers(word).includes(normalizeAnswer(input.value));
-            this.record(right, feedback, next, right ? '¡Qué padre! Got it.' : `Not quite. It’s “${word.es}”${word.colloquial ? ` (also: ${word.colloquial})` : ''}.`);
+            this.record(right, feedback, next, right ? `${cheer()} Got it.` : `Not quite. It’s “${word.es}”${word.colloquial ? ` (also: ${word.colloquial})` : ''}.`);
           },
         }, h('p', { class: 'muted small' }, 'Type it from memory.'), input, check),
       ];
@@ -188,7 +188,7 @@ class UnitTest {
     if (score.passed) {
       return page(`${this.title()} · passed`,
         h('section', { class: 'card center' },
-          h('h2', {}, '¡Qué padre! Unit passed.'),
+          h('h2', {}, `${cheer()} Unit passed.`),
           h('p', {}, `${score.right} of ${score.total} right.`),
           h('p', { class: 'muted' }, 'Every lesson in this unit is marked done. Its words and rules join your reviews over the next week, and anything you missed comes back first.'),
           button('Back to today', () => ctx.go('#/today'), 'primary wide'),

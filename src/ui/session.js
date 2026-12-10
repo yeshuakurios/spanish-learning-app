@@ -10,7 +10,7 @@ import { allDayRows, cards, dayRow, learnCard, learnWord, reviewCard, updateDay 
 import { KNEW_MIN } from '../lib/srs.js';
 import { grammarId, shuffled, staggerMin } from '../lib/items.js';
 import { currentDay, isComplete, streak, unlearnedWords } from '../lib/plan.js';
-import { ctx } from './context.js';
+import { ctx, cheer } from './context.js';
 import { button, h, mount, progressBar, sheet, speakButton } from './dom.js';
 import { page } from './shell.js';
 import { dueQueue, reviewQuestion } from './review.js';
@@ -175,7 +175,7 @@ class Session {
         feedback.className = `feedback ${right ? 'good' : 'bad'}`;
         const again = (this.misses.get(w.id) ?? 0) >= 1;
         feedback.textContent = right
-          ? '¡Qué padre!'
+          ? cheer()
           : `It’s “${answer}”. ${again ? `“${shown}” goes to your reviews.` : `You will see “${shown}” again in a moment.`}`;
         feedback.hidden = false;
         cont.hidden = false;
@@ -274,7 +274,7 @@ class Session {
     const days = streak(allDayRows(), ctx.now(), ctx.offsetMin);
     return page(`Lesson ${this.day.day} done`,
       h('section', { class: 'card center' },
-        h('h2', {}, '¡Qué padre! Lesson done.'),
+        h('h2', {}, `${cheer()} Lesson done.`),
         h('p', {}, `${this.learnedToday()} new words, one grammar rule and one line said out loud.`),
         this.day.practice?.length ? h('p', { class: 'muted' }, `${this.day.practice.length} practice question${this.day.practice.length === 1 ? '' : 's'} from this lesson will show up in your reviews over the next few days.`) : null,
         this.reviews.length ? h('p', { class: 'muted' }, `Warm-up: ${this.correctReviews} of ${this.reviews.length} right.`) : null,

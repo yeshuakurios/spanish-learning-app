@@ -1,6 +1,7 @@
 // Shared state for the views. Views receive this object; the app shell fills in the functions.
 // The course is loaded per user after sign-in, so each person sees only their own course.
 import { grammarId } from '../lib/items.js';
+import { setAccent } from '../lib/speech.js';
 
 const courseFiles = import.meta.glob('../generated/courses/*.json');
 
@@ -28,6 +29,7 @@ export async function loadCourse(id) {
   if (!load) throw new Error(`Unknown course "${id}"`);
   const { default: course } = await load();
   ctx.course = course;
+  setAccent(id);
   ctx.dayIndex = new Map(course.days.map(d => [d.day, d]));
   ctx.wordIndex = new Map(course.days.flatMap(d => d.words.map(w => [w.id, { ...w, day: d.day }])));
   ctx.itemIndex = new Map(course.days.flatMap(d => [
@@ -39,3 +41,6 @@ export async function loadCourse(id) {
 
 /** The course's name for a part: "At home" or "At work". */
 export const partTitle = id => ctx.course.parts?.find(p => p.id === id)?.title ?? id;
+
+/** The cheer for a right answer, in the learner's own Spanish. */
+export const cheer = () => (ctx.user?.course === 'puerto-rican' ? '¡Chévere!' : '¡Qué padre!');
