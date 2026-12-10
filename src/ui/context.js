@@ -28,3 +28,6 @@ export async function loadCourse(id) {
   ctx.wordIndex = new Map(course.days.flatMap(d => d.words.map(w => [w.id, { ...w, day: d.day }])));
   return course;
 }
+
+/** The course's name for a part: "At home" or "At work". */
+export const partTitle = id => ctx.course.parts?.find(p => p.id === id)?.title ?? id;

@@ -8,7 +8,19 @@ import { button, h, mount, progressBar, speakButton } from './dom.js';
 import { page } from './shell.js';
 import { dueQueue, reviewQuestion } from './review.js';
 
-const REVIEWS_IN_SESSION = 3;
+const REVIEWS_IN_SESSION = 5;
+
+/** The short English meaning used for a word on a quiz card: "it, her (object pronoun)" -> "it". */
+export const gloss = w => w.en.split(/[,/(;]/)[0].trim();
+
+/** Three other glosses from the course, none equal to the answer. */
+function distractors(word, count = 3) {
+  const answer = gloss(word);
+  const pool = [...new Set([...ctx.wordIndex.values()].map(gloss).filter(g => g && g !== answer))];
+  const picked = [];
+  while (picked.length < count && pool.length) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return picked;
+}
 
 export function renderSession(dayNum) {
   const day = ctx.dayIndex.get(dayNum);
@@ -30,14 +42,11 @@ export function renderSession(dayNum) {
 class Session {
   constructor(day) {
     this.day = day;
-    const row = dayRow(day.day);
-    // A day passed by the test-out is already learned and checked: only the spoken line is left.
-    const testedOut = row.testedOut && row.wordsDone >= day.words.length && row.grammarDone > 0;
-    this.reviews = testedOut ? [] : dueQueue(REVIEWS_IN_SESSION);
+    this.reviews = dueQueue(REVIEWS_IN_SESSION);
     this.queue = unlearnedWords(day, cards());
     this.reviewIndex = 0;
     this.correctReviews = 0;
-    this.phase = testedOut ? 'say' : this.reviews.length ? 'review' : this.queue.length ? 'words' : 'grammar';
+    this.phase = this.reviews.length ? 'review' : this.queue.length ? 'words' : 'grammar';
   }
 
   start() {
@@ -100,6 +109,10 @@ class Session {
     );
   }
 
+  /**
+   * One new word, as a quick quiz: hear or see the Spanish, pick the meaning. A right answer teaches the word;
+   * a wrong one sends it to the back of the queue so it comes round again.
+   */
   wordScreen() {
     const w = this.queue[0];
     if (!w) {
@@ -107,39 +120,55 @@ class Session {
       return h('p', {});
     }
     const shown = w.colloquial ? w.colloquial.split(',')[0].trim() : w.es;
-    const meaning = h('div', { class: 'meaning', hidden: true },
-      h('p', { class: 'en-big' }, w.en),
-      w.colloquial ? h('p', { class: 'muted small' }, `Standard: ${w.es}. ${w.note ?? ''}`) : null,
-    );
-    const actions = h('div', { class: 'row', hidden: true },
-      button('Again later', () => { this.queue.push(this.queue.shift()); mount(this.build()); }, 'ghost'),
-      button('Got it', () => {
+    const answer = gloss(w);
+    let answered = false;
+    let right = false;
+    const feedback = h('p', { class: 'feedback', role: 'status', hidden: true });
+    const cont = button('Continue', () => {
+      if (right) {
         learnWord(w.id, this.day.day, ctx.now());
         this.queue.shift();
         updateDay(this.day.day, { wordsDone: this.learnedToday() }, ctx.now());
-        if (this.queue.length) mount(this.build());
-        else this.go('grammar');
         ctx.syncSoon();
-      }, 'primary'),
-    );
-    const reveal = button('Show meaning', () => {
-      meaning.hidden = false;
-      reveal.hidden = true;
-      actions.hidden = false;
-    }, 'secondary wide');
+      } else {
+        this.queue.push(this.queue.shift());
+      }
+      if (this.queue.length) mount(this.build());
+      else this.go('grammar');
+    }, 'primary wide', { hidden: true });
+    const options = [answer, ...distractors(w)].sort(() => Math.random() - 0.5);
+    const choices = options.map(opt => {
+      const b = h('button', { class: 'choice', type: 'button' }, opt);
+      b.addEventListener('click', () => {
+        if (answered) return;
+        answered = true;
+        right = opt === answer;
+        b.classList.add(right ? 'right' : 'wrong');
+        if (!right) [...choices].filter(c => c.textContent === answer).forEach(c => c.classList.add('right'));
+        feedback.className = `feedback ${right ? 'good' : 'bad'}`;
+        feedback.textContent = right
+          ? '¡Qué padre!'
+          : `It’s “${answer}”. You will see “${shown}” again soon.`;
+        feedback.hidden = false;
+        cont.hidden = false;
+        cont.focus();
+      });
+      return b;
+    });
 
     return page(this.title(),
       this.stepLabel(),
       h('p', { class: 'muted' }, `Word ${this.learnedToday() + 1} of ${this.day.words.length}`),
       progressBar(this.learnedToday(), this.day.words.length),
-      h('section', { class: 'card flash' },
+      h('section', { class: 'card quiz' },
         h('p', { class: 'say-line' }, shown),
-        w.colloquial ? h('p', { class: 'muted' }, `Also say: ${w.colloquial}`) : null,
+        w.colloquial ? h('p', { class: 'muted small' }, `Standard: ${w.es}`) : null,
         speakButton(shown),
-        reveal,
-        meaning,
+        h('p', { class: 'prompt' }, 'What does it mean?'),
+        h('div', { class: 'choices' }, choices),
+        feedback,
+        cont,
       ),
-      actions,
     );
   }
 

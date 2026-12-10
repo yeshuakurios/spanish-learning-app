@@ -2,6 +2,8 @@
 // Imported by tools/build-content.mjs and by tests/.
 
 export const WORDS_PER_DAY = 10;
+export const LESSONS_PER_UNIT = 5;
+export const PART_TITLES = { home: 'At home', work: 'At work' };
 
 /** Lowercase, strip accents and punctuation, collapse spaces: the stable key for a word. */
 export function wordId(es) {
@@ -167,8 +169,11 @@ export function validateDays(days) {
  * Assemble the course: day N gets pool words [(N-1)*10 .. N*10), with colloquial
  * overrides applied. Days beyond the authored grammar are not emitted.
  */
-export function assembleCourse({ pool, days, colloquial, title, description }) {
+export function assembleCourse({ pool, days, colloquial, title, description, units = null }) {
   validateDays(days);
+  if (units && days.length !== units.length * LESSONS_PER_UNIT) {
+    throw new Error(`units cover ${units.length * LESSONS_PER_UNIT} lessons, the course has ${days.length}`);
+  }
   const needed = days.length * WORDS_PER_DAY;
   if (pool.length < needed) throw new Error(`pool has ${pool.length} words, need ${needed}`);
   const out = days.map((d, i) => {
@@ -181,8 +186,10 @@ export function assembleCourse({ pool, days, colloquial, title, description }) {
         ...(c ? { colloquial: c.colloquial, note: c.note } : {}),
       };
     });
+    const unit = units ? units[Math.floor((d.day - 1) / LESSONS_PER_UNIT)] : null;
     return {
       day: d.day,
+      ...(unit ? { unit: unit.number, part: unit.part } : {}),
       title: d.title,
       words,
       grammar: {
@@ -195,27 +202,73 @@ export function assembleCourse({ pool, days, colloquial, title, description }) {
       why: d.why,
     };
   });
-  return { title, description, wordsPerDay: WORDS_PER_DAY, totalDays: out.length, days: out };
+  const course = { title, description, wordsPerDay: WORDS_PER_DAY, totalDays: out.length, days: out };
+  if (units) {
+    course.parts = Object.entries(PART_TITLES).map(([id, t]) => ({ id, title: t }));
+    course.units = units.map((u, i) => ({
+      number: u.number,
+      title: u.title,
+      part: u.part,
+      firstDay: i * LESSONS_PER_UNIT + 1,
+      lastDay: (i + 1) * LESSONS_PER_UNIT,
+    }));
+  }
+  return course;
+}
+
+
+/**
+ * Units file: "number :: title :: part" per line, numbered 1.., home units before work units.
+ * Every unit has LESSONS_PER_UNIT lessons, so the lesson count follows from the unit count.
+ */
+export function parseUnits(text) {
+  const units = [];
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const bits = line.split(' :: ').map(x => x.trim());
+    if (bits.length !== 3) throw new Error(`units line needs "number :: title :: part": ${line}`);
+    const [num, title, part] = bits;
+    if (!(part in PART_TITLES)) throw new Error(`unknown part "${part}": ${line}`);
+    units.push({ number: Number(num), title, part });
+  }
+  units.forEach((u, i) => {
+    if (u.number !== i + 1) throw new Error(`unit ${u.number} should be ${i + 1}`);
+  });
+  const firstWork = units.findIndex(u => u.part === 'work');
+  if (firstWork >= 0 && units.slice(firstWork).some(u => u.part !== 'work')) {
+    throw new Error('home units must come before work units');
+  }
+  return units;
 }
 
 /**
- * Put the pool in the order given by content/source/word-order.tsv (see tools/rank-pool.mjs).
- * The file must list every pool word exactly once: a missing or unknown id fails the build.
+ * Split the word order (content/source/word-order.tsv) into its home and work lists, in order.
+ * The file must list every pool word exactly once.
  */
-export function orderPool(pool, orderTsv) {
-  const ids = orderTsv
-    .split('\n')
-    .filter(line => line && !line.startsWith('#'))
-    .map(line => line.split('\t')[1]);
+export function splitOrder(pool, orderTsv) {
   const byId = new Map(pool.map(w => [w.id, w]));
   const seen = new Set();
-  const ordered = ids.map(id => {
+  const lists = { home: [], work: [] };
+  for (const line of orderTsv.split('\n')) {
+    if (!line || line.startsWith('#')) continue;
+    const [, id, set] = line.split('\t');
     if (seen.has(id)) throw new Error(`word-order: duplicate id ${id}`);
     seen.add(id);
     const w = byId.get(id);
     if (!w) throw new Error(`word-order: unknown id ${id}`);
-    return w;
-  });
-  if (ordered.length !== pool.length) throw new Error(`word-order: lists ${ordered.length} words, pool has ${pool.length}`);
-  return ordered;
+    if (!(set in lists)) throw new Error(`word-order: set must be home or work, got "${set}" for ${id}`);
+    lists[set].push(w);
+  }
+  if (seen.size !== pool.length) throw new Error(`word-order: lists ${seen.size} words, pool has ${pool.length}`);
+  return lists;
+}
+
+/** The words the course teaches, in lesson order: the home words the home units need, then the work words. */
+export function courseSequence({ home, work }, units) {
+  const homeNeed = units.filter(u => u.part === 'home').length * LESSONS_PER_UNIT * WORDS_PER_DAY;
+  const workNeed = units.filter(u => u.part === 'work').length * LESSONS_PER_UNIT * WORDS_PER_DAY;
+  if (home.length < homeNeed) throw new Error(`home words: ${home.length}, need ${homeNeed}`);
+  if (work.length < workNeed) throw new Error(`work words: ${work.length}, need ${workNeed}`);
+  return [...home.slice(0, homeNeed), ...work.slice(0, workNeed)];
 }

@@ -1,0 +1,23 @@
+# Units: 5 lessons each. Format: number :: title :: part (home or work). Lessons 1-100 are at home, 101-110 at work.
+1 :: Hola and the sounds of Spanish :: home
+2 :: Gender, adjectives and ser or estar :: home
+3 :: Tener, querer and ir a :: home
+4 :: Stem changes and gustar :: home
+5 :: Me, te, le and telling time :: home
+6 :: Preterite and imperfect :: home
+7 :: Past, perfect and ya :: home
+8 :: The future and obligations :: home
+9 :: How long, saber and hay :: home
+10 :: Reflexives and possessives :: home
+11 :: Object pronouns and tú commands :: home
+12 :: Usted and nosotros commands, comparisons :: home
+13 :: Superlatives and the subjunctive :: home
+14 :: Subjunctive triggers :: home
+15 :: Would, please and if :: home
+16 :: Reported speech and negatives :: home
+17 :: Contrast and connectors :: home
+18 :: Gerunds, dates and numbers :: home
+19 :: Plurals, fillers and meanings :: home
+20 :: Mexican shortcuts and review :: home
+21 :: At work: people and jobs :: work
+22 :: At work: requests, forms and plans :: work

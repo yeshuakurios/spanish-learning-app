@@ -2,7 +2,7 @@
 import { allDayRows, cards, dayRow } from '../lib/store.js';
 import { currentDay, isComplete, streak } from '../lib/plan.js';
 import { isMastered } from '../lib/srs.js';
-import { ctx } from './context.js';
+import { ctx, partTitle } from './context.js';
 import { button, h, progressBar, speakButton } from './dom.js';
 import { page } from './shell.js';
 
@@ -21,11 +21,12 @@ export function renderProgress() {
       stat(days ? `🔥 ${days}` : '0', 'day streak'),
     ),
     progressBar(done, ctx.course.totalDays),
-    h('section', { class: 'card' },
-      h('h3', {}, 'Every day'),
-      h('div', { class: 'grid', role: 'list' }, ctx.course.days.map(d => {
+    ctx.course.units.map(unit => h('section', { class: 'card' },
+      h('h3', {}, `Unit ${unit.number} · ${partTitle(unit.part)}`),
+      h('p', { class: 'muted small' }, unit.title),
+      h('div', { class: 'grid', role: 'list' }, ctx.course.days.filter(d => d.unit === unit.number).map(d => {
         const status = isComplete(rows[d.day]) ? 'done' : d.day === today ? 'today' : dayRow(d.day).wordsDone ? 'started' : 'todo';
-        const label = `Day ${d.day}: ${d.title} (${status}${rows[d.day]?.testedOut ? ', tested out' : ''})`;
+        const label = `Lesson ${d.day}: ${d.title} (${status}${rows[d.day]?.testedOut ? ', tested out' : ''})`;
         return h('a', {
           class: `tile ${status}`,
           role: 'listitem',
@@ -35,8 +36,8 @@ export function renderProgress() {
           'aria-disabled': status === 'todo' ? 'true' : undefined,
         }, String(d.day));
       })),
-      h('p', { class: 'muted small' }, 'Tap a finished day to see it again. Days unlock one at a time.'),
-    ),
+    )),
+    h('p', { class: 'muted small' }, 'Tap a finished lesson to see it again. Lessons unlock one at a time.'),
   );
 }
 

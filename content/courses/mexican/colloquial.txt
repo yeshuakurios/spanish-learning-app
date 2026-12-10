@@ -158,3 +158,10 @@ hasta mañana :: nos vemos mañana | "Nos vemos" is the everyday Mexican goodbye
 hasta luego :: nos vemos | "Nos vemos" is the everyday Mexican goodbye.
 buenos días :: buenas, ¿qué onda? | "Buenas" is the casual Mexican hello at any time of day.
 mi esposa :: mi vieja, mi señora | "Mi vieja" is casual for "my wife". "Mi señora" is what parents use.
+
+# At-work words: everyday Mexican forms for the work unit.
+el trabajo :: la chamba | "Chamba" is the everyday Mexican word for a job.
+el jefe :: el patrón | "Patrón" is casual Mexican for a boss or owner. Use jefe at work.
+el sueldo :: la quincena | "La quincena" is the pay you get every two weeks.
+el colega :: el compa | "Compa" is casual for a work buddy.
+el formulario :: la forma | Mexicans say "la forma" for a form to fill out.

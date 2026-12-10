@@ -70,3 +70,8 @@ después :: luego | "Luego" is the everyday word for later, in Puerto Rico too.
 tonto :: bobo | "Bobo" is everyday for silly. Keep it light.
 gracioso :: chistoso | "Chistoso" is everyday for funny.
 cansado :: cansao | Puerto Ricans often drop the final d: "cansao", "pescao".
+
+# At-work words: everyday Puerto Rican forms for the work unit.
+el trabajo :: la chamba | "Chamba" is everyday in Puerto Rico for a job.
+el sueldo :: el cheque | "El cheque" is the everyday word for a paycheck.
+el colega :: el pana | "Pana" works for a work buddy too.

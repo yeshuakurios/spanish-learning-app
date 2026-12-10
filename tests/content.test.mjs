@@ -13,7 +13,7 @@ for (const [id, course] of Object.entries(courses)) {
   test(`${id}: 10 words and one grammar rule a day, each with a homework line`, () => {
     assert.equal(course.wordsPerDay, 10);
     assert.equal(course.days.length, course.totalDays);
-    assert.equal(course.totalDays, 100);
+    assert.equal(course.totalDays, 110);
     for (const d of course.days) {
       assert.equal(d.words.length, 10, `day ${d.day} words`);
       assert.ok(d.grammar.title, `day ${d.day} rule title`);
@@ -84,11 +84,34 @@ test('word order: home words come before work words, each by frequency', () => {
   }
 });
 
-test('word order: day N teaches order positions (N-1)*10+1 to N*10', () => {
+test('word order: the course teaches the first 1,000 home words, then the 100 work words, in order', () => {
+  const homeIds = orderRows.filter(r => r[2] === 'home').map(r => r[1]);
+  const workIds = orderRows.filter(r => r[2] === 'work').map(r => r[1]);
+  const expected = [...homeIds.slice(0, 1000), ...workIds.slice(0, 100)];
   for (const course of Object.values(courses)) {
-    course.days.forEach((d, i) => {
-      const expected = orderRows.slice(i * 10, i * 10 + 10).map(r => r[1]);
-      assert.deepEqual(d.words.map(w => w.id), expected, `day ${d.day} follows the word order`);
-    });
+    const taught = course.days.flatMap(d => d.words.map(w => w.id));
+    assert.deepEqual(taught, expected);
+  }
+});
+
+test('units: 5 lessons each, 20 home units then 2 work units, and work lessons use only work words', () => {
+  for (const course of Object.values(courses)) {
+    assert.equal(course.units.length, 22);
+    assert.ok(course.units.every(u => u.lastDay - u.firstDay + 1 === 5), 'five lessons per unit');
+    for (const d of course.days) {
+      assert.equal(d.part, d.day <= 100 ? 'home' : 'work', `day ${d.day} part`);
+      assert.equal(d.unit, Math.ceil(d.day / 5), `day ${d.day} unit`);
+    }
+  }
+  const workIds = new Set(orderRows.filter(r => r[2] === 'work').map(r => r[1]));
+  for (const d of courses.mexican.days.filter(x => x.part === 'work')) {
+    for (const w of d.words) assert.ok(workIds.has(w.id), `day ${d.day} ${w.id} is a work word`);
+  }
+});
+
+test('every lesson teaches a grammar concept, and the at-work lessons are written', () => {
+  for (const course of Object.values(courses)) {
+    for (const d of course.days) assert.ok(d.grammar.title && d.grammar.check, `day ${d.day}`);
+    assert.ok(course.days.slice(100).every(d => d.grammar.body.length > 40), 'work lessons have a body');
   }
 });

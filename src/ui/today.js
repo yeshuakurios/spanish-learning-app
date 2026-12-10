@@ -2,7 +2,7 @@
 import { allDayRows, cards, dayRow } from '../lib/store.js';
 import { currentDay, streak } from '../lib/plan.js';
 import { dueCards, isMastered } from '../lib/srs.js';
-import { ctx } from './context.js';
+import { ctx, partTitle } from './context.js';
 import { button, h, progressBar, speakButton } from './dom.js';
 import { page } from './shell.js';
 
@@ -17,8 +17,8 @@ export function renderToday() {
   if (dayNum === null) {
     return page('Today',
       h('section', { class: 'card center' },
-        h('h2', {}, 'Phase 1 complete'),
-        h('p', { class: 'muted' }, 'You have finished every day in this course. Keep the reviews going and tell the course owner which phase comes next.'),
+        h('h2', {}, 'Course complete'),
+        h('p', { class: 'muted' }, 'You have finished every lesson in this course. Keep the reviews going.'),
         dueCount ? button(`Review ${dueCount} due`, () => ctx.go('#/review')) : null,
       ),
     );
@@ -30,16 +30,18 @@ export function renderToday() {
 
   return page('Today',
     h('section', { class: 'card today' },
-      h('p', { class: 'eyebrow' }, `Day ${dayNum} of ${ctx.course.totalDays} · about 5 minutes`),
+      h('p', { class: 'eyebrow' }, `Unit ${day.unit} · ${partTitle(day.part)} · Lesson ${dayNum} of ${ctx.course.totalDays}`),
+      h('p', { class: 'muted small' }, `${ctx.course.units[day.unit - 1].title} · about 5 minutes`),
       h('h2', {}, day.title),
       progressBar(row.wordsDone, 10),
       h('ol', { class: 'steps' },
+        h('li', { class: '' }, 'Warm-up: words due for review'),
         h('li', { class: row.wordsDone >= 10 ? 'done' : '' }, `Ten new words (${Math.min(row.wordsDone, 10)}/10)`),
         h('li', { class: row.grammarDone ? 'done' : '' }, `Grammar: ${day.grammar.title}`),
         h('li', { class: row.sayDone ? 'done' : '' }, 'Say one line out loud at home tonight'),
       ),
       button(started ? 'Continue today’s five minutes' : 'Start today’s five minutes', () => ctx.go(`#/session/${dayNum}`), 'primary wide'),
-      started || row.testedOut ? null : button('Already know these? Test out of this lesson', () => ctx.go(`#/test/${dayNum}`), 'secondary wide'),
+      button(`Already know Unit ${day.unit}? Test out`, () => ctx.go(`#/test/${day.unit}`), 'secondary wide'),
     ),
     h('section', { class: 'card' },
       h('h3', {}, 'Say it tonight'),
@@ -72,4 +74,3 @@ export function renderToday() {
 function stat(value, label) {
   return h('div', { class: 'stat' }, h('div', { class: 'stat-value' }, value), h('div', { class: 'stat-label' }, label));
 }
-
