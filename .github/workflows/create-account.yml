@@ -1,0 +1,58 @@
+# Manual: create or update a sign-in account on the live database.
+# Start it from the Actions tab (Run workflow). It never runs on push.
+# Needs repository secrets CLOUDFLARE_API_KEY and CLOUDFLARE_ACCOUNT_ID (as for Deploy).
+# A password account also needs the ACCOUNT_PASSWORD secret (10+ characters).
+# Name-only accounts (no_password) need no password secret.
+name: Create account
+
+on:
+  workflow_dispatch:
+    inputs:
+      username:
+        description: Sign-in name (2-32 letters, digits, dot, dash or underscore)
+        required: true
+        type: string
+      display_name:
+        description: Name shown in the app (up to 60 characters)
+        required: true
+        type: string
+      course:
+        description: Course the account learns
+        type: choice
+        options: [mexican, puerto-rican]
+        default: mexican
+      no_password:
+        description: Sign in with the name only, no password
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CREATE_USER_PASSWORD: ${{ secrets.ACCOUNT_PASSWORD }}
+      INPUT_USERNAME: ${{ inputs.username }}
+      INPUT_NAME: ${{ inputs.display_name }}
+      INPUT_COURSE: ${{ inputs.course }}
+      INPUT_NO_PASSWORD: ${{ inputs.no_password }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Create or update the account on the remote database
+        run: |
+          if [ "$INPUT_NO_PASSWORD" != "true" ] && [ -z "$CREATE_USER_PASSWORD" ]; then
+            echo "This account needs a password. Add the ACCOUNT_PASSWORD secret, or run again with no_password set." >&2
+            exit 1
+          fi
+          args=(--username "$INPUT_USERNAME" --name "$INPUT_NAME" --course "$INPUT_COURSE" --target remote)
+          if [ "$INPUT_NO_PASSWORD" = "true" ]; then args+=(--no-password); fi
+          npm run create-user -- "${args[@]}"
