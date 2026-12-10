@@ -10,6 +10,7 @@ import { renderSession } from './session.js';
 import { renderReview } from './review.js';
 import { renderUnitTest } from './unit-test.js';
 import { renderProgress, renderRecap } from './progress.js';
+import { renderProfile } from './profile.js';
 
 setSpeak(speak);
 
@@ -32,6 +33,7 @@ export function route() {
     case 'review': return mount(renderReview());
     case 'test': return mount(renderUnitTest(arg));
     case 'progress': return mount(renderProgress());
+    case 'profile': return mount(renderProfile());
     case 'day': return mount(renderRecap(arg));
     case 'login': location.hash = '#/today'; return route();
     default: return mount(renderToday());

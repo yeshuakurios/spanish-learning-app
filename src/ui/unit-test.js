@@ -13,7 +13,7 @@ import { KNEW_MIN } from '../lib/srs.js';
 import { grammarId, shuffled, staggerMin } from '../lib/items.js';
 import { PASS_RATIO, QUESTIONS, passMark, sampleUnitTest, scoreUnit } from '../lib/unit-test.js';
 import { ctx } from './context.js';
-import { button, h, mount, progressBar } from './dom.js';
+import { button, h, mount, progressBar, sheet } from './dom.js';
 import { page } from './shell.js';
 import { acceptedAnswers } from './review.js';
 
@@ -153,7 +153,7 @@ class UnitTest {
     return page(this.title(),
       h('p', { class: 'muted' }, `Question ${this.index + 1} of ${this.questions.length}${q.kind === 'grammar' ? ` · Lesson ${q.day.day} grammar` : ''}`),
       progressBar(this.index, this.questions.length),
-      h('section', { class: 'card quiz' }, ...body, feedback, next),
+      h('section', { class: 'card quiz' }, ...body, sheet(feedback, next)),
     );
   }
 

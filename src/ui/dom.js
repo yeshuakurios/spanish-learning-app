@@ -38,3 +38,6 @@ export function progressBar(done, total) {
   return h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': done },
     h('div', { class: 'bar-fill', style: `width:${pct}%` }));
 }
+
+/** The answer sheet pinned to the bottom of a question: feedback text and the Continue button. Hidden until feedback shows. */
+export const sheet = (...children) => h('div', { class: 'sheet' }, ...children);

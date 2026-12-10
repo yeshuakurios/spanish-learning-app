@@ -53,7 +53,8 @@ try {
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector('text=/Lesson 2 of \\d+/', { timeout: 15000 });
 
-  await page.click('text=Sign out');
+  await page.click('a[href="#/profile"]');
+  await page.click('button:has-text("Sign out")');
   await page.waitForSelector('#username', { timeout: 10000 });
   console.log('smoke test passed: sign in, complete lesson 1, persist across reload, sign out');
 } catch (err) {

@@ -11,7 +11,7 @@ import { KNEW_MIN } from '../lib/srs.js';
 import { grammarId, shuffled, staggerMin } from '../lib/items.js';
 import { currentDay, isComplete, streak, unlearnedWords } from '../lib/plan.js';
 import { ctx } from './context.js';
-import { button, h, mount, progressBar, speakButton } from './dom.js';
+import { button, h, mount, progressBar, sheet, speakButton } from './dom.js';
 import { page } from './shell.js';
 import { dueQueue, reviewQuestion } from './review.js';
 
@@ -195,10 +195,8 @@ class Session {
         speakButton(shown),
         h('p', { class: 'prompt' }, 'What does it mean?'),
         h('div', { class: 'choices' }, choices),
-        feedback,
-        cont,
-        knew,
       ),
+      sheet(feedback, cont, knew),
     );
   }
 
@@ -244,9 +242,8 @@ class Session {
       h('section', { class: 'card quiz' },
         h('p', { class: 'prompt' }, g.check.question),
         h('div', { class: 'choices' }, options),
-        feedback,
-        cont,
       ),
+      sheet(feedback, cont),
     );
   }
 
