@@ -2,7 +2,7 @@
 import { ApiError, logout as apiLogout, me } from '../lib/api.js';
 import { closeStore, forgetUser, hasUnsynced, openStore, syncNow } from '../lib/store.js';
 import { speak } from '../lib/speech.js';
-import { ctx } from './context.js';
+import { ctx, loadCourse } from './context.js';
 import { mount, setSpeak } from './dom.js';
 import { renderLogin } from './login.js';
 import { renderToday } from './today.js';
@@ -50,7 +50,8 @@ async function syncSoon() {
   if (!document.hidden && name !== 'session') route();
 }
 
-function signedIn(user) {
+async function signedIn(user) {
+  await loadCourse(user.course);
   ctx.user = user;
   ctx.syncError = null;
   openStore(user.id);
@@ -89,11 +90,13 @@ export async function start() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSoon(); });
   try {
     const { user } = await me();
-    signedIn(user);
+    await signedIn(user);
   } catch (err) {
     const cached = JSON.parse(localStorage.getItem(LAST_USER) ?? 'null');
     if (!(err instanceof ApiError) && cached) {
       // Offline, and this phone was signed in before: keep working on the local copy.
+      // Phones signed in before courses existed have no course on their cached user: they were Mexican.
+      await loadCourse(cached.course ?? 'mexican');
       ctx.user = cached;
       openStore(cached.id);
       ctx.syncError = OFFLINE_NOTE;
