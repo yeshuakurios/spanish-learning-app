@@ -87,65 +87,101 @@ export function parseColloquial(text) {
   return map;
 }
 
-const DAY_HEADER = /^# Day (\d+):\s*(.+)$/;
+const DAY_HEADER = /^# Day (\d+)(?: \[([a-z-]+)\])?:\s*(.+)$/;
+const LINE_KEY = /^(Rule|Body|Example|Check|Say|Why)(?:@([a-z-]+))?:\s?(.*)$/;
 
-/** Parse the hand-written day file(s) into day objects with grammar, checks and homework. */
-export function parseDays(text, source = 'days') {
+/**
+ * Parse hand-written lesson file(s) into day objects with grammar, check and homework.
+ *
+ * Shared lesson files serve both courses. Two tags let one file differ by course:
+ *   "# Day 251 [mexican]: Title"  the whole lesson belongs to one course only;
+ *   "Say@puerto-rican: ..."       the line is used by one course only. For a course, tagged
+ *                                  Rule, Body and Why lines win over untagged ones, and tagged
+ *                                  Example or Say lines replace the untagged list.
+ * With no courseId every lesson and line is kept, as before.
+ */
+export function parseDays(text, source = 'days', courseId = null) {
   const days = [];
   let cur = null;
+  let skipDay = false;
   let lastKey = null;
+  let lastTagged = false;
   const fail = (n, msg) => { throw new Error(`${source}: day ${n}: ${msg}`); };
+  const forCourse = tag => !tag || !courseId || tag === courseId;
+  const finish = d => {
+    if (!d) return;
+    for (const key of ['examples', 'say']) {
+      if (d.tagged[key].length) d[key] = d.tagged[key];
+    }
+    for (const key of ['rule', 'body', 'why']) {
+      if (d.tagged[key] !== null) d[key] = d.tagged[key];
+    }
+    delete d.tagged;
+  };
   for (const raw of text.split('\n')) {
     const line = raw.trimEnd();
     if (!line.trim()) continue;
-    const h = line.match(DAY_HEADER);
-    if (h) {
-      cur = { day: Number(h[1]), title: h[2].trim(), rule: null, body: '', examples: [], check: null, say: [], why: '' };
-      days.push(cur);
+    const hdr = line.match(DAY_HEADER);
+    if (hdr) {
+      finish(cur);
+      skipDay = !forCourse(hdr[2]);
+      cur = {
+        day: Number(hdr[1]), title: hdr[3].trim(), rule: null, body: '', examples: [], check: null, say: [], why: '',
+        tagged: { rule: null, body: null, why: null, examples: [], say: [] },
+      };
+      if (!skipDay) days.push(cur);
       lastKey = null;
       continue;
     }
     if (!cur) throw new Error(`${source}: content before first "# Day" header: ${line}`);
-    const k = line.match(/^(Rule|Body|Example|Check|\+|-|Say|Why):\s?(.*)$/);
-    if (!k && line.startsWith('+ ') === false && line.startsWith('- ') === false) {
+    if (skipDay) continue;
+    const k = line.match(LINE_KEY);
+    const option = /^[+-] /.test(line);
+    if (!k && !option) {
       // continuation of the previous Body line
-      if (lastKey === 'Body') cur.body += ' ' + line.trim();
-      else fail(cur.day, `unrecognised line: ${line}`);
+      if (lastKey === 'Body') {
+        if (lastTagged === null) { /* skipped line */ }
+        else if (lastTagged) cur.tagged.body += ' ' + line.trim();
+        else cur.body += ' ' + line.trim();
+      } else fail(cur.day, `unrecognised line: ${line}`);
       continue;
     }
-    const [, key, value] = k ?? [null, line[0], line.slice(2)];
+    const key = k ? k[1] : line[0];
+    const tag = k ? k[2] : undefined;
+    const value = k ? k[3] : line.slice(2);
     lastKey = key;
+    if (!forCourse(tag)) { lastTagged = null; continue; }
+    const tagged = Boolean(tag && courseId);
+    lastTagged = tagged;
+    const pair = what => {
+      const at = value.indexOf(' :: ');
+      if (at < 1) fail(cur.day, `${what} needs " :: ": ${value}`);
+      return { es: value.slice(0, at).trim(), en: value.slice(at + 4).trim() };
+    };
     switch (key) {
-      case 'Rule': cur.rule = value.trim(); break;
-      case 'Body': cur.body = value.trim(); break;
-      case 'Example': {
-        const at = value.indexOf(' :: ');
-        if (at < 1) fail(cur.day, `Example needs " :: ": ${value}`);
-        cur.examples.push({ es: value.slice(0, at).trim(), en: value.slice(at + 4).trim() });
+      case 'Rule': if (tagged) cur.tagged.rule = value.trim(); else cur.rule = value.trim(); break;
+      case 'Body': if (tagged) cur.tagged.body = value.trim(); else cur.body = value.trim(); break;
+      case 'Why': if (tagged) cur.tagged.why = value.trim(); else cur.why = value.trim(); break;
+      case 'Example': (tagged ? cur.tagged.examples : cur.examples).push(pair('Example')); break;
+      case 'Say': (tagged ? cur.tagged.say : cur.say).push(pair('Say')); break;
+      case 'Check':
+        if (tag) fail(cur.day, 'Check cannot be tagged; tag the whole lesson instead');
+        cur.check = { question: value.trim(), options: [], answer: null };
         break;
-      }
-      case 'Check': cur.check = { question: value.trim(), options: [], answer: null }; break;
       case '+':
       case '-': {
         if (!cur.check) fail(cur.day, 'option before Check:');
-        const opt = value.trim();
-        cur.check.options.push(opt);
+        cur.check.options.push(value.trim());
         if (key === '+') {
           if (cur.check.answer !== null) fail(cur.day, 'more than one correct option');
           cur.check.answer = cur.check.options.length - 1;
         }
         break;
       }
-      case 'Say': {
-        const at = value.indexOf(' :: ');
-        if (at < 1) fail(cur.day, `Say needs " :: ": ${value}`);
-        cur.say.push({ es: value.slice(0, at).trim(), en: value.slice(at + 4).trim() });
-        break;
-      }
-      case 'Why': cur.why = value.trim(); break;
       default: fail(cur.day, `unknown key ${key}`);
     }
   }
+  finish(cur);
   return days;
 }
 
@@ -169,10 +205,11 @@ export function validateDays(days) {
  * Assemble the course: day N gets pool words [(N-1)*10 .. N*10), with colloquial
  * overrides applied. Days beyond the authored grammar are not emitted.
  */
-export function assembleCourse({ pool, days, colloquial, title, description, units = null }) {
+export function assembleCourse({ pool, days, colloquial, title, description, units = null, practice = null }) {
   validateDays(days);
-  if (units && days.length !== units.length * LESSONS_PER_UNIT) {
-    throw new Error(`units cover ${units.length * LESSONS_PER_UNIT} lessons, the course has ${days.length}`);
+  const ranges = units ? unitRanges(units) : null;
+  if (ranges && days.length !== ranges.at(-1).lastDay) {
+    throw new Error(`units cover ${ranges.at(-1).lastDay} lessons, the course has ${days.length}`);
   }
   const needed = days.length * WORDS_PER_DAY;
   if (pool.length < needed) throw new Error(`pool has ${pool.length} words, need ${needed}`);
@@ -186,7 +223,7 @@ export function assembleCourse({ pool, days, colloquial, title, description, uni
         ...(c ? { colloquial: c.colloquial, note: c.note } : {}),
       };
     });
-    const unit = units ? units[Math.floor((d.day - 1) / LESSONS_PER_UNIT)] : null;
+    const unit = ranges ? ranges.find(u => d.day >= u.firstDay && d.day <= u.lastDay) : null;
     return {
       day: d.day,
       ...(unit ? { unit: unit.number, part: unit.part } : {}),
@@ -200,18 +237,18 @@ export function assembleCourse({ pool, days, colloquial, title, description, uni
       },
       say: d.say,
       why: d.why,
+      ...(practice?.get(d.day)?.length ? { practice: practice.get(d.day) } : {}),
     };
   });
+  if (practice) {
+    for (const day of practice.keys()) {
+      if (day < 1 || day > out.length) throw new Error(`practice: lesson ${day} is not in the course`);
+    }
+  }
   const course = { title, description, wordsPerDay: WORDS_PER_DAY, totalDays: out.length, days: out };
   if (units) {
     course.parts = Object.entries(PART_TITLES).map(([id, t]) => ({ id, title: t }));
-    course.units = units.map((u, i) => ({
-      number: u.number,
-      title: u.title,
-      part: u.part,
-      firstDay: i * LESSONS_PER_UNIT + 1,
-      lastDay: (i + 1) * LESSONS_PER_UNIT,
-    }));
+    course.units = ranges.map(u => ({ number: u.number, title: u.title, part: u.part, firstDay: u.firstDay, lastDay: u.lastDay }));
   }
   return course;
 }
@@ -219,7 +256,7 @@ export function assembleCourse({ pool, days, colloquial, title, description, uni
 
 /**
  * Units file: "number :: title :: part" per line, numbered 1.., home units before work units.
- * Every unit has LESSONS_PER_UNIT lessons, so the lesson count follows from the unit count.
+ * A unit has LESSONS_PER_UNIT lessons unless a fourth field gives its count: "56 :: Review :: home :: 6".
  */
 export function parseUnits(text) {
   const units = [];
@@ -227,10 +264,12 @@ export function parseUnits(text) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
     const bits = line.split(' :: ').map(x => x.trim());
-    if (bits.length !== 3) throw new Error(`units line needs "number :: title :: part": ${line}`);
-    const [num, title, part] = bits;
+    if (bits.length !== 3 && bits.length !== 4) throw new Error(`units line needs "number :: title :: part [:: lessons]": ${line}`);
+    const [num, title, part, count = String(LESSONS_PER_UNIT)] = bits;
     if (!(part in PART_TITLES)) throw new Error(`unknown part "${part}": ${line}`);
-    units.push({ number: Number(num), title, part });
+    const lessons = Number(count);
+    if (!Number.isInteger(lessons) || lessons < 1) throw new Error(`unit ${num} needs a whole number of lessons: ${line}`);
+    units.push({ number: Number(num), title, part, lessons });
   }
   units.forEach((u, i) => {
     if (u.number !== i + 1) throw new Error(`unit ${u.number} should be ${i + 1}`);
@@ -264,11 +303,84 @@ export function splitOrder(pool, orderTsv) {
   return lists;
 }
 
+/** First and last lesson of each unit, in order. */
+export function unitRanges(units) {
+  let next = 1;
+  return units.map(u => {
+    const lessons = u.lessons ?? LESSONS_PER_UNIT;
+    const range = { ...u, lessons, firstDay: next, lastDay: next + lessons - 1 };
+    next += lessons;
+    return range;
+  });
+}
+
+const lessonsIn = (units, part) => units.filter(u => u.part === part).reduce((n, u) => n + (u.lessons ?? LESSONS_PER_UNIT), 0);
+
 /** The words the course teaches, in lesson order: the home words the home units need, then the work words. */
 export function courseSequence({ home, work }, units) {
-  const homeNeed = units.filter(u => u.part === 'home').length * LESSONS_PER_UNIT * WORDS_PER_DAY;
-  const workNeed = units.filter(u => u.part === 'work').length * LESSONS_PER_UNIT * WORDS_PER_DAY;
+  const homeNeed = lessonsIn(units, 'home') * WORDS_PER_DAY;
+  const workNeed = lessonsIn(units, 'work') * WORDS_PER_DAY;
   if (home.length < homeNeed) throw new Error(`home words: ${home.length}, need ${homeNeed}`);
   if (work.length < workNeed) throw new Error(`work words: ${work.length}, need ${workNeed}`);
   return [...home.slice(0, homeNeed), ...work.slice(0, workNeed)];
+}
+
+/**
+ * Practice questions (content/courses/<id>/practice.md), filed under "## Lesson N":
+ *   Q: prompt            A: answer | accepted alternative      (typed answer)
+ *   MC: prompt           + right option, - wrong option         (multiple choice)
+ * An optional "Why:" line follows either. Returns Map(lesson -> items); item ids are
+ * "p-<lesson>-<n>", so add new items at the end of a lesson to keep learners' review history.
+ */
+export function parsePractice(text, source = 'practice') {
+  const map = new Map();
+  let day = null;
+  let item = null;
+  const fail = msg => { throw new Error(`${source}: lesson ${day}: ${msg}`); };
+  const close = () => {
+    if (!item) return;
+    if (item.kind === 'qa' && !item.answers.length) fail(`"${item.q}" has no A: line`);
+    if (item.kind === 'mc') {
+      if (item.options.length < 2) fail(`"${item.q}" needs at least two options`);
+      if (item.answer === null) fail(`"${item.q}" has no + option`);
+    }
+    item = null;
+  };
+  const add = it => {
+    close();
+    if (day === null) throw new Error(`${source}: question before the first "## Lesson N"`);
+    const list = map.get(day);
+    item = { id: `p-${day}-${list.length + 1}`, ...it };
+    list.push(item);
+  };
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('# ')) continue;
+    const head = line.match(/^## Lesson (\d+)$/);
+    if (head) {
+      close();
+      day = Number(head[1]);
+      if (map.has(day)) throw new Error(`${source}: lesson ${day} appears twice`);
+      map.set(day, []);
+      continue;
+    }
+    if (line.startsWith('Q: ')) add({ kind: 'qa', q: line.slice(3).trim(), answers: [] });
+    else if (line.startsWith('MC: ')) add({ kind: 'mc', q: line.slice(4).trim(), options: [], answer: null });
+    else if (line.startsWith('A: ')) {
+      if (item?.kind !== 'qa') fail(`A: without Q: ${line}`);
+      item.answers.push(...line.slice(3).split(' | ').map(a => a.trim()).filter(Boolean));
+    } else if (/^[+-] /.test(line)) {
+      if (item?.kind !== 'mc') fail(`option without MC: ${line}`);
+      item.options.push(line.slice(2).trim());
+      if (line[0] === '+') {
+        if (item.answer !== null) fail(`"${item.q}" has two + options`);
+        item.answer = item.options.length - 1;
+      }
+    } else if (line.startsWith('Why: ')) {
+      if (!item) fail(`Why: without a question: ${line}`);
+      item.why = line.slice(5).trim();
+    } else fail(`unrecognised line: ${line}`);
+  }
+  close();
+  return map;
 }

@@ -10,7 +10,7 @@ const BASE = process.env.E2E_BASE ?? 'http://127.0.0.1:8787';
 const USER = process.env.E2E_USER;
 const PASSWORD = process.env.E2E_PASSWORD;
 if (!USER) {
-  console.error('Set E2E_USER (and E2E_PASSWORD if the account has one) for an account that has not finished Day 1 yet.');
+  console.error('Set E2E_USER (and E2E_PASSWORD if the account has one) for an account that has not finished Lesson 1 yet.');
   process.exit(2);
 }
 
@@ -34,25 +34,28 @@ try {
     await password.fill(PASSWORD);
     await page.click('button[type=submit]');
   }
-  await page.waitForSelector('text=Start today’s five minutes', { timeout: 15000 });
+  await page.waitForSelector('text=Start the lesson', { timeout: 15000 });
 
-  await page.click('text=Start today’s five minutes');
-  for (let i = 0; i < 10; i++) {
-    await page.click('text=Show meaning');
-    await page.click('button:has-text("Got it")');
+  // Ten new words as quick quizzes. Any answer moves on: a right one teaches the word, a wrong one
+  // brings it back once, and a second miss sends it to review, so the loop always ends.
+  await page.click('text=Start the lesson');
+  await page.waitForSelector('.say-line');
+  for (let i = 0; i < 40 && await page.locator('.say-line').count(); i++) {
+    await page.locator('.choice').first().click();
+    await page.click('button:text-is("Continue")');
+    await page.waitForTimeout(50);
   }
-  await page.waitForSelector('.choice');
-  await (await page.$$('.choice'))[0].click();
-  await page.click('button:has-text("Continue")');
+  await page.locator('.choice').first().click();
+  await page.click('button:text-is("Continue")');
   await page.click('button:has-text("I said it out loud")');
-  await page.waitForSelector('text=Day 1 done');
+  await page.waitForSelector('text=Lesson 1 done');
 
   await page.reload({ waitUntil: 'networkidle' });
-  await page.waitForSelector('text=Day 2 of 100', { timeout: 15000 });
+  await page.waitForSelector('text=/Lesson 2 of \\d+/', { timeout: 15000 });
 
   await page.click('text=Sign out');
   await page.waitForSelector('#username', { timeout: 10000 });
-  console.log('smoke test passed: sign in, complete day 1, persist across reload, sign out');
+  console.log('smoke test passed: sign in, complete lesson 1, persist across reload, sign out');
 } catch (err) {
   problems.push(err.message);
 } finally {

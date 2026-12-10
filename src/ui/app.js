@@ -47,9 +47,9 @@ async function syncSoon() {
     if (err instanceof ApiError && err.status === 401) return signedOut();
     ctx.syncError = OFFLINE_NOTE;
   }
-  // Never redraw a session or a test mid-question: the learner would lose a half-answered step.
+  // Never redraw a lesson, test or review mid-question: the learner would lose a half-answered step.
   const { name } = parse(location.hash);
-  if (!document.hidden && name !== 'session' && name !== 'test') route();
+  if (!document.hidden && !['session', 'test', 'review'].includes(name)) route();
 }
 
 async function signedIn(user) {

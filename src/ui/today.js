@@ -1,4 +1,5 @@
-// Home screen: today's five minutes, the words, the rule and tonight's line to say at home.
+// Home screen: today's lesson, the words, the rule and tonight's line to say at home.
+import { cardKind } from '../lib/items.js';
 import { allDayRows, cards, dayRow } from '../lib/store.js';
 import { currentDay, streak } from '../lib/plan.js';
 import { dueCards, isMastered } from '../lib/srs.js';
@@ -12,7 +13,8 @@ export function renderToday() {
   const dayNum = currentDay(ctx.course.days, rows);
   const dueCount = dueCards(cards(), now).length;
   const days = streak(rows, now, ctx.offsetMin);
-  const learned = Object.keys(cards()).length;
+  const wordCards = Object.values(cards()).filter(c => cardKind(c.id) === 'word');
+  const learned = wordCards.length;
 
   if (dayNum === null) {
     return page('Today',
@@ -35,12 +37,12 @@ export function renderToday() {
       h('h2', {}, day.title),
       progressBar(row.wordsDone, 10),
       h('ol', { class: 'steps' },
-        h('li', { class: '' }, 'Warm-up: words due for review'),
+        h('li', { class: '' }, dueCount ? `Warm-up: up to 5 of ${dueCount} due reviews` : 'Warm-up: nothing due'),
         h('li', { class: row.wordsDone >= 10 ? 'done' : '' }, `Ten new words (${Math.min(row.wordsDone, 10)}/10)`),
         h('li', { class: row.grammarDone ? 'done' : '' }, `Grammar: ${day.grammar.title}`),
         h('li', { class: row.sayDone ? 'done' : '' }, 'Say one line out loud at home tonight'),
       ),
-      button(started ? 'Continue today’s five minutes' : 'Start today’s five minutes', () => ctx.go(`#/session/${dayNum}`), 'primary wide'),
+      button(started ? 'Continue the lesson' : 'Start the lesson', () => ctx.go(`#/session/${dayNum}`), 'primary wide'),
       button(`Already know Unit ${day.unit}? Test out`, () => ctx.go(`#/test/${day.unit}`), 'secondary wide'),
     ),
     h('section', { class: 'card' },
@@ -63,11 +65,11 @@ export function renderToday() {
     h('section', { class: 'stats-row' },
       stat(days ? `🔥 ${days}` : '0', 'day streak'),
       stat(String(learned), 'words learned'),
-      stat(String(Object.values(cards()).filter(isMastered).length), 'mastered'),
+      stat(String(wordCards.filter(isMastered).length), 'mastered'),
     ),
-    dueCount ? h('p', { class: 'notice' }, `${dueCount} word${dueCount === 1 ? '' : 's'} due for review. `,
+    dueCount ? h('p', { class: 'notice' }, `${dueCount} review${dueCount === 1 ? '' : 's'} due (words, rules and practice). `,
       h('a', { href: '#/review' }, 'Review now')) : null,
-    h('p', { class: 'muted small' }, `Day ${dayNum} rule: ${day.grammar.title}.`),
+    h('p', { class: 'muted small' }, `Lesson ${dayNum} rule: ${day.grammar.title}.`),
   );
 }
 

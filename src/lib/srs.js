@@ -1,4 +1,4 @@
-// Spaced repetition for single words. Pure functions: no DOM, no storage, no clock.
+// Spaced repetition for words, grammar rules and practice questions. Pure functions: no DOM, no storage, no clock.
 // Intervals are in minutes. Grades: 0 = again, 1 = hard, 2 = good, 3 = easy.
 
 export const MINUTE = 60 * 1000;
@@ -8,14 +8,21 @@ const MAX_INTERVAL_MIN = 365 * DAY_MIN;
 const MIN_EASE = 1.3;
 const AGAIN_MIN = 10;
 
-/** A word the learner has just accepted: first review is tomorrow. */
-export function newCard(id, learnedDay, now) {
+/** First review of an item the learner already knew (right on sight, or passed in a unit test). */
+export const KNEW_MIN = 4 * DAY_MIN;
+
+/**
+ * A card the learner has just met. First review is tomorrow unless firstDueMin says otherwise:
+ * later for something they already knew, spread out for a batch so reviews don't pile up on one day.
+ * Starting at reps 2 (knew it) skips the multiple-choice stage.
+ */
+export function newCard(id, learnedDay, now, firstDueMin = DAY_MIN, reps = 1) {
   return {
     id,
     ease: 2.5,
-    intervalMin: DAY_MIN,
-    due: now + DAY_MIN * MINUTE,
-    reps: 1,
+    intervalMin: firstDueMin,
+    due: now + firstDueMin * MINUTE,
+    reps,
     lapses: 0,
     learnedDay,
     updated: now,

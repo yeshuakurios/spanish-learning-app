@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  assembleCourse, buildPool, extractTerms, headword, parseColloquial, parseDays, stripArticle, validateDays, wordId,
+  assembleCourse, buildPool, extractTerms, headword, parseColloquial, parseDays, parsePractice, parseUnits, stripArticle, unitRanges, validateDays, wordId,
 } from '../tools/course-lib.mjs';
 
 test('wordId strips accents, punctuation and parenthetical notes', () => {
@@ -120,4 +120,56 @@ test('assembleCourse gives each day 10 words from the pool and applies colloquia
 test('assembleCourse refuses to build days the pool cannot fill', () => {
   const days = parseDays(DAY_OK);
   assert.throws(() => assembleCourse({ pool: [], days, colloquial: new Map(), title: 'T', description: 'D' }), /need 10/);
+});
+
+test('parseDays: a course tag on the header keeps the lesson for that course only', () => {
+  const text = [
+    '# Day 1 [mexican]: Mx', 'Rule: R mx', 'Body: B', 'Check: Q', '+ a', '- b', 'Say: x :: y',
+    '# Day 1 [puerto-rican]: Pr', 'Rule: R pr', 'Body: B', 'Check: Q', '+ a', '- b', 'Say: x :: y',
+  ].join('\n');
+  assert.deepEqual(parseDays(text, 't', 'mexican').map(d => d.title), ['Mx']);
+  assert.deepEqual(parseDays(text, 't', 'puerto-rican').map(d => d.title), ['Pr']);
+});
+
+test('parseDays: tagged lines win for their course and are ignored by the other', () => {
+  const text = [
+    '# Day 1: T', 'Rule: Shared rule', 'Rule@puerto-rican: PR rule', 'Body: B', 'Example: a :: b', 'Example@puerto-rican: c :: d',
+    'Check: Q', '+ a', '- b', 'Say: x :: y', 'Say@mexican: mx :: line',
+  ].join('\n');
+  const [mx] = parseDays(text, 't', 'mexican');
+  const [pr] = parseDays(text, 't', 'puerto-rican');
+  assert.equal(mx.rule, 'Shared rule');
+  assert.equal(pr.rule, 'PR rule');
+  assert.deepEqual(mx.examples.map(e => e.es), ['a']);
+  assert.deepEqual(pr.examples.map(e => e.es), ['c']);
+  assert.deepEqual(mx.say.map(e => e.es), ['mx']);
+  assert.deepEqual(pr.say.map(e => e.es), ['x']);
+});
+
+test('parseDays refuses a tagged Check', () => {
+  assert.throws(() => parseDays('# Day 1: T\nRule: R\nBody: B\nCheck@mexican: Q\n+ a\n- b', 't', 'mexican'), /tag the whole lesson/);
+});
+
+test('parseUnits reads an optional lesson count, and unitRanges lays units end to end', () => {
+  const units = parseUnits('1 :: A :: home\n2 :: B :: home :: 6\n3 :: C :: work');
+  assert.deepEqual(unitRanges(units).map(u => [u.firstDay, u.lastDay]), [[1, 5], [6, 11], [12, 16]]);
+  assert.throws(() => parseUnits('1 :: A :: work\n2 :: B :: home'), /home units must come before/);
+});
+
+test('parsePractice reads typed and multiple-choice questions by lesson', () => {
+  const map = parsePractice([
+    '# comment', '## Lesson 3', 'Q: Say "hi"', 'A: Hola | Quiubo', 'MC: Pick', '+ yes', '- no', 'Why: because',
+    '## Lesson 9', 'Q: Two', 'A: Dos',
+  ].join('\n'));
+  assert.deepEqual([...map.keys()], [3, 9]);
+  const [qa, mc] = map.get(3);
+  assert.deepEqual(qa, { id: 'p-3-1', kind: 'qa', q: 'Say "hi"', answers: ['Hola', 'Quiubo'] });
+  assert.equal(mc.id, 'p-3-2');
+  assert.equal(mc.answer, 0);
+  assert.equal(mc.why, 'because');
+});
+
+test('parsePractice rejects a question with no answer', () => {
+  assert.throws(() => parsePractice('## Lesson 1\nQ: Hm\nQ: Next\nA: x'), /no A: line/);
+  assert.throws(() => parsePractice('## Lesson 1\nMC: Hm\n- a\n- b'), /no \+ option/);
 });

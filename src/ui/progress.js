@@ -1,4 +1,5 @@
 // Progress overview (every day as a tile) and read-only recaps of finished days.
+import { cardKind } from '../lib/items.js';
 import { allDayRows, cards, dayRow } from '../lib/store.js';
 import { currentDay, isComplete, streak } from '../lib/plan.js';
 import { isMastered } from '../lib/srs.js';
@@ -8,14 +9,14 @@ import { page } from './shell.js';
 
 export function renderProgress() {
   const rows = allDayRows();
-  const all = Object.values(cards());
+  const all = Object.values(cards()).filter(c => cardKind(c.id) === 'word');
   const done = ctx.course.days.filter(d => isComplete(rows[d.day])).length;
   const today = currentDay(ctx.course.days, rows);
   const days = streak(rows, ctx.now(), ctx.offsetMin);
 
   return page('Progress',
     h('section', { class: 'stats-row' },
-      stat(`${done}/${ctx.course.totalDays}`, 'days done'),
+      stat(`${done}/${ctx.course.totalDays}`, 'lessons done'),
       stat(String(all.length), 'words learned'),
       stat(String(all.filter(isMastered).length), 'mastered'),
       stat(days ? `🔥 ${days}` : '0', 'day streak'),
@@ -47,7 +48,7 @@ export function renderRecap(dayNum) {
     ctx.go('#/progress');
     return page('Progress', h('p', {}, 'Not in the course.'));
   }
-  return page(`Day ${day.day}: ${day.title}`,
+  return page(`Lesson ${day.day}: ${day.title}`,
     h('section', { class: 'card' },
       h('h2', {}, day.grammar.title),
       h('p', { class: 'body' }, day.grammar.body),
