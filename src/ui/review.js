@@ -8,7 +8,7 @@ import { cardKind, interleave, shuffled, wordMode } from '../lib/items.js';
 import { normalizeAnswer } from '../lib/plan.js';
 import { canSpeak, speak } from '../lib/speech.js';
 import { ctx } from './context.js';
-import { button, h, mount, speakButton } from './dom.js';
+import { button, h, mount, sheet, speakButton } from './dom.js';
 import { page } from './shell.js';
 
 export const MAX_REVIEW_PER_SESSION = 20;
@@ -100,7 +100,7 @@ function wordQuestion({ card, word, onDone }) {
   const label = { pick: 'Pick it', type: 'Type it', listen: 'Hear it' }[mode];
   return h('section', { class: 'card quiz' },
     h('div', { class: 'row between' }, h('span', { class: 'pill' }, label), mode === 'listen' ? null : speakButton(word.es)),
-    prompt, body, feedback, next,
+    prompt, body, sheet(feedback, next),
   );
 }
 
@@ -114,7 +114,7 @@ function grammarQuestion({ day, onDone }) {
   return h('section', { class: 'card quiz' },
     h('div', { class: 'row between' }, h('span', { class: 'pill' }, `Grammar · Lesson ${day.day}`)),
     h('p', { class: 'prompt' }, g.check.question),
-    body, feedback, next,
+    body, sheet(feedback, next),
   );
 }
 
@@ -141,7 +141,7 @@ function practiceQuestion({ item, day, onDone }) {
   return h('section', { class: 'card quiz' },
     h('div', { class: 'row between' }, h('span', { class: 'pill' }, `Practice · Lesson ${day.day}`)),
     h('p', { class: 'prompt' }, item.q),
-    body, feedback, next,
+    body, sheet(feedback, next),
   );
 }
 

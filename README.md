@@ -72,6 +72,10 @@ The D1 database `spanish-learning` already exists in the Cloudflare account (its
 - Without `--no-password`, it asks for a password at a hidden prompt (or reads `CREATE_USER_PASSWORD`).
 - With `--no-password`, the account signs in with its name alone. **Anyone who knows that name can open the account and see or change its progress.** Pick a name that is not guessable, and only use this where that is acceptable.
 
+## Look and feel
+
+The UI follows the Duolingo pattern (not its branding): a winding **lesson path** on the Learn tab with a node per lesson (finished, current with a progress ring, locked), a bottom **tab bar** (Learn, Review, Progress, Profile), chunky 3D buttons, and a **bottom answer sheet** that turns green or red after each answer. Lessons, reviews and tests hide the tab bar and show a close button. Colours and the Nunito font (bundled in `src/fonts`, OFL licence alongside) are set in `src/styles.css`. Light and dark follow the phone. There is no mascot, and no hearts or leaderboards.
+
 ## Tests
 
     npm test          # content build, unit tests, API tests against SQLite with the real migrations
