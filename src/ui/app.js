@@ -8,6 +8,7 @@ import { renderLogin } from './login.js';
 import { renderToday } from './today.js';
 import { renderSession } from './session.js';
 import { renderReview } from './review.js';
+import { renderTest } from './test.js';
 import { renderProgress, renderRecap } from './progress.js';
 
 setSpeak(speak);
@@ -29,6 +30,7 @@ export function route() {
   switch (name) {
     case 'session': return mount(renderSession(arg));
     case 'review': return mount(renderReview());
+    case 'test': return mount(renderTest(arg));
     case 'progress': return mount(renderProgress());
     case 'day': return mount(renderRecap(arg));
     case 'login': location.hash = '#/today'; return route();
@@ -45,9 +47,9 @@ async function syncSoon() {
     if (err instanceof ApiError && err.status === 401) return signedOut();
     ctx.syncError = OFFLINE_NOTE;
   }
-  // Never redraw a session mid-question: the learner would lose a half-answered step.
+  // Never redraw a session or a test mid-question: the learner would lose a half-answered step.
   const { name } = parse(location.hash);
-  if (!document.hidden && name !== 'session') route();
+  if (!document.hidden && name !== 'session' && name !== 'test') route();
 }
 
 async function signedIn(user) {

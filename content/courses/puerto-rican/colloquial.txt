@@ -61,3 +61,12 @@ el calcetín :: la media | Puerto Ricans say "medias" for socks.
 la chamarra :: la chaqueta | "Chaqueta" is the everyday word for jacket.
 los pantalones :: los mahones | "Mahones" is the everyday word for jeans. "Pantalones" is the general word.
 pantalón vaquero :: mahones | "Mahones" is the everyday word for jeans.
+
+# Added with the test-out and frequency order: everyday Puerto Rican forms for high-frequency words.
+muy :: súper | "Súper" is everyday in Puerto Rico for very: súper bueno.
+qué bien :: qué chévere, qué brutal | "Chévere" and "brutal" are everyday for "that's great".
+claro :: claro, dale | "Dale" means okay, go ahead.
+después :: luego | "Luego" is the everyday word for later, in Puerto Rico too.
+tonto :: bobo | "Bobo" is everyday for silly. Keep it light.
+gracioso :: chistoso | "Chistoso" is everyday for funny.
+cansado :: cansao | Puerto Ricans often drop the final d: "cansao", "pescao".

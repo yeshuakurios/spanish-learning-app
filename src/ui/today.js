@@ -39,6 +39,7 @@ export function renderToday() {
         h('li', { class: row.sayDone ? 'done' : '' }, 'Say one line out loud at home tonight'),
       ),
       button(started ? 'Continue today’s five minutes' : 'Start today’s five minutes', () => ctx.go(`#/session/${dayNum}`), 'primary wide'),
+      started || row.testedOut ? null : button('Already know these? Test out of this lesson', () => ctx.go(`#/test/${dayNum}`), 'secondary wide'),
     ),
     h('section', { class: 'card' },
       h('h3', {}, 'Say it tonight'),

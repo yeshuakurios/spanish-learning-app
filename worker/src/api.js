@@ -141,7 +141,8 @@ function validateCard(c) {
 
 function validateDay(d) {
   return d && isInt(d.day, 1, MAX_DAY) && isInt(d.wordsDone, 0, 1000) && isInt(d.grammarDone, 0, 1) &&
-    isInt(d.sayDone, 0, 1) && (d.completed === null || isNum(d.completed, 0, 1e15)) && isNum(d.updated, 0, 1e15);
+    isInt(d.sayDone, 0, 1) && (d.completed === null || isNum(d.completed, 0, 1e15)) && isNum(d.updated, 0, 1e15) &&
+    (d.testedOut === undefined || typeof d.testedOut === 'boolean');
 }
 
 async function sync(request, env, now) {
@@ -173,13 +174,14 @@ async function sync(request, env, now) {
   }
   for (const d of days) {
     statements.push(env.DB.prepare(
-      `INSERT INTO day_progress (user_id, day, words_done, grammar_done, say_done, completed_ms, updated_ms, synced_ms)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO day_progress (user_id, day, words_done, grammar_done, say_done, completed_ms, updated_ms, synced_ms, tested_out)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(user_id, day) DO UPDATE SET
          words_done = excluded.words_done, grammar_done = excluded.grammar_done, say_done = excluded.say_done,
-         completed_ms = excluded.completed_ms, updated_ms = excluded.updated_ms, synced_ms = excluded.synced_ms
+         completed_ms = excluded.completed_ms, updated_ms = excluded.updated_ms, synced_ms = excluded.synced_ms,
+         tested_out = MAX(day_progress.tested_out, excluded.tested_out)
        WHERE excluded.updated_ms > day_progress.updated_ms`,
-    ).bind(uid, d.day, d.wordsDone, d.grammarDone, d.sayDone, d.completed, d.updated, now));
+    ).bind(uid, d.day, d.wordsDone, d.grammarDone, d.sayDone, d.completed, d.updated, now, d.testedOut ? 1 : 0));
   }
   if (statements.length) await env.DB.batch(statements);
 
@@ -189,7 +191,7 @@ async function sync(request, env, now) {
        FROM card_state WHERE user_id = ? AND synced_ms > ?`,
   ).bind(uid, cursor).all();
   const dayRows = await env.DB.prepare(
-    `SELECT day, words_done, grammar_done, say_done, completed_ms, updated_ms
+    `SELECT day, words_done, grammar_done, say_done, completed_ms, updated_ms, tested_out
        FROM day_progress WHERE user_id = ? AND synced_ms > ?`,
   ).bind(uid, cursor).all();
 
@@ -201,7 +203,7 @@ async function sync(request, env, now) {
     })),
     days: dayRows.results.map(r => ({
       day: r.day, wordsDone: r.words_done, grammarDone: r.grammar_done, sayDone: r.say_done,
-      completed: r.completed_ms, updated: r.updated_ms,
+      completed: r.completed_ms, updated: r.updated_ms, testedOut: Boolean(r.tested_out),
     })),
   });
 }

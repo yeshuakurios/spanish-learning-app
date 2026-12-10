@@ -197,3 +197,25 @@ export function assembleCourse({ pool, days, colloquial, title, description }) {
   });
   return { title, description, wordsPerDay: WORDS_PER_DAY, totalDays: out.length, days: out };
 }
+
+/**
+ * Put the pool in the order given by content/source/word-order.tsv (see tools/rank-pool.mjs).
+ * The file must list every pool word exactly once: a missing or unknown id fails the build.
+ */
+export function orderPool(pool, orderTsv) {
+  const ids = orderTsv
+    .split('\n')
+    .filter(line => line && !line.startsWith('#'))
+    .map(line => line.split('\t')[1]);
+  const byId = new Map(pool.map(w => [w.id, w]));
+  const seen = new Set();
+  const ordered = ids.map(id => {
+    if (seen.has(id)) throw new Error(`word-order: duplicate id ${id}`);
+    seen.add(id);
+    const w = byId.get(id);
+    if (!w) throw new Error(`word-order: unknown id ${id}`);
+    return w;
+  });
+  if (ordered.length !== pool.length) throw new Error(`word-order: lists ${ordered.length} words, pool has ${pool.length}`);
+  return ordered;
+}

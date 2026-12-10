@@ -11,6 +11,7 @@ The word pool comes from the Spanish courses in the `education` repo (`courses/m
 - **Progress saved to Cloudflare D1.** Words, reviews and completed days sync across phones and browsers. If you are offline, progress is kept on the phone and synced when you reconnect. Conflicts resolve last-write-wins per word and per day.
 - **Today screen.** The current day, its words, the rule, and the line to say tonight.
 - **The five-minute session.** Up to three words due for review, then the day's new words (listen, reveal, *Got it* or *Again later*), then one grammar check, then the homework line. Each step saves as you finish it.
+- **Test out.** On the Today screen, *Already know these? Test out of this lesson* gives the day's ten words (typed from memory) and its grammar check. Eight words and the check right passes the day: its words and grammar count as done, and the homework line is still said out loud. Failing lists the missed words and sends you to the lesson. Only the current day can be tested, so you move through the course in order.
 - **Review.** Words come back the day after you learn them, and more often when you miss them. A word moves from multiple choice to typed recall once you have recalled it twice, so production gets practised, not only recognition.
 - **Progress.** Every day as a tile; tap a finished day to see it again.
 - **Listening** uses the device's own Spanish voices (Mexican or Puerto Rican Spanish is preferred, so the device picks the closest one available). No network calls and no API keys.
@@ -27,6 +28,13 @@ The word pool comes from the Spanish courses in the `education` repo (`courses/m
 `npm run content` builds `src/generated/courses/mexican.json` and `src/generated/courses/puerto-rican.json`. The build fails if a day has no grammar rule, no check, no homework line, or if day numbers are not contiguous.
 
 **Each course is 100 days.** That uses 1,000 of the 2,910 pool words. Each day is fully written (rule, check and homework). The rest of the pool is not scheduled yet.
+
+**Word order.** `content/source/word-order.tsv` sets the order the pool is taught in. Home words come first, from most to least frequent; then the 100 work words (jobs, offices, forms, office supplies), again most to least frequent. Frequency comes from the FrequencyWords Spanish list (OpenSubtitles, 2018). It is a film and TV subtitle corpus, so it is a proxy for everyday speech rather than a count of what is said at home. Verbs are ranked by the most common of their infinitive, 1st person and 3rd person forms. To rebuild the order, download the list and run:
+
+    curl -LO https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/es/es_full.txt
+    node tools/rank-pool.mjs es_full.txt
+
+Because home comes first, the 100 days cover the 1,000 most frequent home words. The work words start after day 100, when lessons are written for them.
 
 **The Puerto Rican course needs a native-speaker review** before the boss relies on it. It was written without a Puerto Rican speaker checking the forms, so the colloquial list and homework lines are the first things to correct.
 
@@ -65,10 +73,10 @@ The D1 database `spanish-learning` already exists in the Cloudflare account (its
 ## Project layout
 
     content/        shared pool, per-course colloquial overrides and hand-written days
-    tools/          build-content.mjs, course-lib.mjs (pure parser), create-user.mjs
+    tools/          build-content.mjs, course-lib.mjs (pure parser), rank-pool.mjs (word order), create-user.mjs
     src/            the app (vanilla JS, no framework): ui/ views, lib/ store, srs, plan, api, speech
     worker/src/     Cloudflare Worker: api.js (login, logout, me, sync), password.js (PBKDF2)
-    worker/migrations/  append-only SQL migrations (never edit an applied one)
+    worker/migrations/  append-only SQL migrations (never edit an applied one); 0003 adds the test-out flag
     tests/          node:test unit and API tests, plus the Playwright smoke test
 
 ## Decisions and known gaps
@@ -76,7 +84,7 @@ The D1 database `spanish-learning` already exists in the Cloudflare account (its
 - **Passwords, not passkeys, for accounts that use one.** The Repo Rules doc prefers WebAuthn passkeys for personal PWAs. Passkeys need a second round of work (registration flow, credential storage, recovery), so password accounts use a password with throttling. Name-only accounts have no password at all, which is a deliberate trade-off (see above).
 - **No CI yet.** The Repo Rules doc asks for pinned GitHub Actions and Lighthouse CI on every PR. Pinning needs the action SHAs looked up with GitHub access, which was not available when this was built.
 - **Time zone.** Progress is stored as epoch milliseconds. The streak counts calendar days in the device's own time zone.
-- **Colloquial coverage.** The Mexican course has colloquial forms on 82 of its 1,000 words; the Puerto Rican course on 39. Both lists are meant to grow.
+- **Colloquial coverage.** The Mexican course has colloquial forms on 94 of its 1,000 words; the Puerto Rican course on 28. The word order moved the course to new words, so coverage was rebuilt for them; the forms are the first to check with a native speaker. Both lists are meant to grow.
 - **Storage on iOS.** The server copy is the source of truth. The phone copy is a cache, so iOS evicting it loses nothing except unsynced changes, which are sent when the app next opens.
 - The homework lines are written for a partner at home. Edit them in `content/courses/<course>/days/` if the boss's home practice is different.
 

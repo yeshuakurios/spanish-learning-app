@@ -25,7 +25,7 @@ export function renderProgress() {
       h('h3', {}, 'Every day'),
       h('div', { class: 'grid', role: 'list' }, ctx.course.days.map(d => {
         const status = isComplete(rows[d.day]) ? 'done' : d.day === today ? 'today' : dayRow(d.day).wordsDone ? 'started' : 'todo';
-        const label = `Day ${d.day}: ${d.title} (${status})`;
+        const label = `Day ${d.day}: ${d.title} (${status}${rows[d.day]?.testedOut ? ', tested out' : ''})`;
         return h('a', {
           class: `tile ${status}`,
           role: 'listitem',

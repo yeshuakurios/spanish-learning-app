@@ -36,7 +36,7 @@ function persist() {
 export const cards = () => state.cards;
 
 export function dayRow(day) {
-  return state.days[day] ?? { day, wordsDone: 0, grammarDone: 0, sayDone: 0, completed: null, updated: 0 };
+  return state.days[day] ?? { day, wordsDone: 0, grammarDone: 0, sayDone: 0, completed: null, testedOut: false, updated: 0 };
 }
 
 export function allDayRows() {
@@ -78,7 +78,7 @@ const wireCard = c => ({
 });
 const wireDay = d => ({
   day: d.day, wordsDone: d.wordsDone, grammarDone: d.grammarDone, sayDone: d.sayDone,
-  completed: d.completed, updated: d.updated,
+  completed: d.completed, testedOut: Boolean(d.testedOut), updated: d.updated,
 });
 
 /** Push dirty rows, then merge whatever the server has that is newer than our copy. */

@@ -30,11 +30,14 @@ export function renderSession(dayNum) {
 class Session {
   constructor(day) {
     this.day = day;
-    this.reviews = dueQueue(REVIEWS_IN_SESSION);
+    const row = dayRow(day.day);
+    // A day passed by the test-out is already learned and checked: only the spoken line is left.
+    const testedOut = row.testedOut && row.wordsDone >= day.words.length && row.grammarDone > 0;
+    this.reviews = testedOut ? [] : dueQueue(REVIEWS_IN_SESSION);
     this.queue = unlearnedWords(day, cards());
     this.reviewIndex = 0;
     this.correctReviews = 0;
-    this.phase = this.reviews.length ? 'review' : this.queue.length ? 'words' : 'grammar';
+    this.phase = testedOut ? 'say' : this.reviews.length ? 'review' : this.queue.length ? 'words' : 'grammar';
   }
 
   start() {
