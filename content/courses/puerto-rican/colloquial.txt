@@ -1,0 +1,63 @@
+# Puerto Rican overrides: standard word :: colloquial forms | note
+# Shown on the card next to the standard word. Keys match the headword (accents and case ignored, articles count).
+# Only words in the 1,000-word course take effect. Check a new key against the day it lands on.
+# Greetings and phrases
+hola :: qué bola | Puerto Ricans say "qué bola" as a casual hello too.
+qué onda :: qué bola | "¿Qué bola?" is the everyday "what's up" in Puerto Rico.
+qué tal :: qué es la que hay | "¿Qué es la que hay?" is a common "what's up" among friends.
+qué padre :: chévere, brutal | "Chévere" means cool or nice. Use it all the time.
+órale :: wepa | "¡Wepa!" is an exclamation of excitement, like "hey!" or "yes!".
+no manches :: ay, no | Puerto Ricans say "¡ay, no!" or "¡ay bendito!" where Mexicans say "no manches".
+la neta :: la verdad | "La verdad" or "en serio" for "the truth" or "for real".
+mi vida :: mi amor | "Mi amor" is the warm everyday term in Puerto Rico.
+hijo :: nene, mijo | "Nene" and "mijo" are everyday words for a son or any young man you care about.
+hija :: nena, mija | "Nena" and "mija" are everyday words for a daughter or any young woman you care about.
+# People and family
+amigo :: pana, nene | "Pana" is the everyday word for a buddy. "Nene" works for a close friend too.
+amiga :: pana, nena | "Pana" works for a female friend too.
+niño :: nene, nena | The everyday word for a kid. Adults also use it warmly for friends.
+niña :: nena | The everyday word for a girl.
+el bebé :: nene, nena | Puerto Ricans call any small child "nene" or "nena".
+la señora :: doña | "Doña" is the respectful way to address an older woman.
+la prepa :: escuela superior | Puerto Ricans say "escuela superior" for high school.
+la tienda :: colmado | "El colmado" is the neighborhood grocery store.
+bonito :: lindo | "Lindo" is the everyday word for pretty in Puerto Rico.
+pequeño :: chiquito | "Chiquito" is everyday for small, with warmth.
+# Home and things
+la recámara :: el cuarto | In Puerto Rico the bedroom is "el cuarto".
+la regadera :: la ducha | Say "la ducha" for the shower.
+el excusado :: el inodoro | "El inodoro" is the everyday word for toilet.
+la cobija :: la frazada | "Frazada" is the everyday word for blanket.
+el foco :: la bombilla | "La bombilla" is the everyday word for a light bulb.
+el aire acondicionado :: el aire | Puerto Ricans just say "el aire" or "el AC".
+la basura :: basura, zafacón | Use "zafacón" for the bin. Basura is still the word for trash.
+el bote de basura :: el zafacón | "El zafacón" is the everyday word for trash can.
+el refrigerador :: la nevera | "La nevera" is the everyday word for fridge.
+la televisión :: la tele | "La tele" is what everyone says.
+el supermercado :: el súper | Casual, for the grocery store.
+el coche :: el carro | "Carro" is the everyday word for car.
+el automóvil :: el carro | "Carro" is the everyday word for car.
+el ordenador :: la computadora | "Computadora" is the everyday word in Puerto Rico.
+el teléfono móvil :: el celular | "Celular" is the everyday word for a cell phone.
+el autobús :: la guagua | "Guagua" is the everyday word for bus in Puerto Rico.
+un poco :: un chin | "Un chin" is casual: "dame un chin" means "give me a little".
+el dinero :: los chavos | "Chavos" is casual slang for money.
+ahora :: ahorita | "Ahorita" means in a little while, or right now. Context decides.
+aparcar :: parquear | "Parquear" is how Puerto Ricans say park a car.
+trabajar duro :: bregar | "Bregar" means to hustle or to deal with something hard.
+el problema :: el lío | "Lío" means a mess or trouble. "¡Qué lío!" means what a mess.
+la cosa :: la vaina | "Vaina" means thing or stuff in casual talk.
+hacer cola :: hacer fila | "Hacer fila" is standing in line.
+pasar el rato :: janguear | "Janguear" means to hang out with friends, from the English "hang".
+sí, de acuerdo :: dale | "Dale" means okay, go ahead. Very common.
+# Food and drink
+el plátano :: el guineo | In Puerto Rico a sweet banana is "guineo". "Plátano" is for cooking.
+la naranja :: la china | "China" for orange is an everyday Puerto Rican word. It also means China, so context decides.
+el tomate / jitomate :: el tomate | In Puerto Rico tomato is just "tomate".
+los frijoles :: las habichuelas | Puerto Ricans say "habichuelas" for beans.
+la tortilla :: la tortilla de huevo | In Puerto Rico "tortilla" means an omelet, not a corn or flour tortilla.
+# Clothes
+el calcetín :: la media | Puerto Ricans say "medias" for socks.
+la chamarra :: la chaqueta | "Chaqueta" is the everyday word for jacket.
+los pantalones :: los mahones | "Mahones" is the everyday word for jeans. "Pantalones" is the general word.
+pantalón vaquero :: mahones | "Mahones" is the everyday word for jeans.

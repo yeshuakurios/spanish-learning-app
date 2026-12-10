@@ -10,7 +10,9 @@ import { handleApi } from '../worker/src/api.js';
 import { hashPassword } from '../worker/src/password.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const MIGRATION = readFileSync(join(here, '../worker/migrations/0001_init.sql'), 'utf8');
+const MIGRATION = ['0001_init.sql', '0002_course_and_name_login.sql']
+  .map(f => readFileSync(join(here, '../worker/migrations', f), 'utf8'))
+  .join('\n');
 const T0 = Date.UTC(2026, 11, 9, 12, 0, 0);
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -54,10 +56,11 @@ const json = (path, body, cookie, method = 'POST') => new Request(`https://app.t
 });
 const get = (path, cookie) => new Request(`https://app.test${path}`, { headers: cookie ? { cookie } : {} });
 
-async function addUser(env, username, password, displayName = username) {
-  const hash = await hashPassword(password, { iterations: 1000 });
-  await env.DB.prepare('INSERT INTO users (id, username, display_name, password_hash, created_ms) VALUES (?, ?, ?, ?, ?)')
-    .bind(crypto.randomUUID(), username, displayName, hash, T0).run();
+async function addUser(env, username, password, displayName = username, { course = 'mexican' } = {}) {
+  const hash = password ? await hashPassword(password, { iterations: 1000 }) : '';
+  await env.DB.prepare(
+    'INSERT INTO users (id, username, display_name, password_hash, created_ms, course, password_required) VALUES (?, ?, ?, ?, ?, ?, ?)',
+  ).bind(crypto.randomUUID(), username, displayName, hash, T0, course, password ? 1 : 0).run();
 }
 
 const cookieFrom = res => res.headers.get('set-cookie').split(';')[0];
@@ -65,8 +68,37 @@ const cookieFrom = res => res.headers.get('set-cookie').split(';')[0];
 let env;
 beforeEach(async () => {
   env = { DB: makeDb() };
-  await addUser(env, 'boss', 'boss-password-1', 'Boss');
+  await addUser(env, 'boss', null, 'Boss', { course: 'puerto-rican' });
   await addUser(env, 'me', 'my-password-123', 'Me');
+});
+
+test('a name-only account signs in with just its name, and gets its course', async () => {
+  const res = await handleApi(json('/api/login', { username: 'boss' }), env, T0);
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.user.displayName, 'Boss');
+  assert.equal(body.user.course, 'puerto-rican');
+  assert.ok(!('passwordHash' in body.user) && !('password_hash' in body.user));
+  const cookie = res.headers.get('set-cookie');
+  assert.match(cookie, /HttpOnly/);
+  const me = await handleApi(get('/api/me', cookieFrom(res)), env, T0);
+  assert.equal(me.status, 200);
+  assert.equal((await me.json()).user.course, 'puerto-rican');
+});
+
+test('a name-only account ignores any password typed into the form', async () => {
+  const res = await handleApi(json('/api/login', { username: 'boss', password: 'anything-at-all' }), env, T0);
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).user.username, 'boss');
+});
+
+test('a password account asks for the password when none is given, without revealing whether the name exists', async () => {
+  const known = await handleApi(json('/api/login', { username: 'me' }), env, T0);
+  const unknown = await handleApi(json('/api/login', { username: 'nobody-here' }), env, T0);
+  assert.equal(known.status, 200);
+  assert.equal(unknown.status, 200);
+  assert.deepEqual(await known.json(), { passwordRequired: true });
+  assert.deepEqual(await unknown.json(), { passwordRequired: true });
 });
 
 test('login with the right password sets an HttpOnly, Secure session cookie', async () => {

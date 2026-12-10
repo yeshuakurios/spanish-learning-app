@@ -2,14 +2,15 @@
 // Needs a running app with a test account, e.g.
 //   npx wrangler dev --local --port 8787      (after npm run build and a local migration)
 //   E2E_USER=tester E2E_PASSWORD=... npm run e2e
+// E2E_PASSWORD is needed only for an account that has a password. Name-only accounts sign in with E2E_USER alone.
 // Set PLAYWRIGHT_CHROMIUM_PATH to a Chromium binary if the bundled browser is not installed.
 import { chromium, devices } from 'playwright';
 
 const BASE = process.env.E2E_BASE ?? 'http://127.0.0.1:8787';
 const USER = process.env.E2E_USER;
 const PASSWORD = process.env.E2E_PASSWORD;
-if (!USER || !PASSWORD) {
-  console.error('Set E2E_USER and E2E_PASSWORD for an account that has not finished Day 1 yet.');
+if (!USER) {
+  console.error('Set E2E_USER (and E2E_PASSWORD if the account has one) for an account that has not finished Day 1 yet.');
   process.exit(2);
 }
 
@@ -25,8 +26,14 @@ page.on('pageerror', e => problems.push(`page error: ${e.message}`));
 try {
   await page.goto(`${BASE}/#/login`, { waitUntil: 'networkidle' });
   await page.fill('#username', USER);
-  await page.fill('#password', PASSWORD);
   await page.click('button[type=submit]');
+  // Accounts with a password get a password field after the first attempt.
+  const password = page.locator('#password');
+  if (await password.waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false)) {
+    if (!PASSWORD) throw new Error('this account needs E2E_PASSWORD');
+    await password.fill(PASSWORD);
+    await page.click('button[type=submit]');
+  }
   await page.waitForSelector('text=Start today’s five minutes', { timeout: 15000 });
 
   await page.click('text=Start today’s five minutes');

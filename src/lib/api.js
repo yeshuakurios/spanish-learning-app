@@ -19,7 +19,12 @@ async function call(path, { method = 'GET', body } = {}) {
   return data;
 }
 
-export const login = (username, password) => call('/login', { method: 'POST', body: { username, password } });
+// Name-only accounts sign in with the username alone. For the others the first call (no password)
+// answers { passwordRequired: true }, and the caller asks for the password and calls again.
+export const login = (username, password) => call('/login', {
+  method: 'POST',
+  body: password === undefined ? { username } : { username, password },
+});
 export const logout = () => call('/logout', { method: 'POST', body: {} });
 export const me = () => call('/me');
 export const sync = payload => call('/sync', { method: 'POST', body: payload });

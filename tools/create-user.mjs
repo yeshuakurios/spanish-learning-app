@@ -1,12 +1,15 @@
 #!/usr/bin/env node
-// Create (or reset the password of) a sign-in account in D1.
+// Create (or update) a sign-in account in D1.
 //
-//   npm run create-user -- --username boss --name "Full Name" --target remote
-//   npm run create-user -- --username me   --name "My Name"   --target local
+//   npm run create-user -- --username me   --name "My Name"   --course mexican --target local
+//   npm run create-user -- --username boss --name "Full Name" --course puerto-rican --no-password --target remote
 //
-// The password is typed at a hidden prompt (or passed as CREATE_USER_PASSWORD for scripted use).
-// Only the PBKDF2 hash is written to the database. The SQL goes through a private temp file
-// that is deleted straight after wrangler runs.
+// By default the account needs a password, typed at a hidden prompt (or passed as
+// CREATE_USER_PASSWORD for scripted use); only the PBKDF2 hash is stored.
+// --no-password makes a name-only account: it signs in with its username alone, so anyone who
+// knows that username can open it. Use it only where that is acceptable.
+// --course chooses the course the account learns: mexican (default) or puerto-rican.
+// The SQL goes through a private temp file that is deleted straight after wrangler runs.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,10 +20,15 @@ import { hashPassword } from '../worker/src/password.js';
 
 const USERNAME = /^[a-z0-9_.-]{2,32}$/i;
 const DATABASE = 'spanish-learning';
+const COURSES = ['mexican', 'puerto-rican'];
+const BOOLEAN_FLAGS = ['no-password'];
 
 function args(argv) {
   const out = {};
-  for (let i = 0; i < argv.length; i += 2) out[argv[i].replace(/^--/, '')] = argv[i + 1];
+  for (let i = 0; i < argv.length;) {
+    const key = argv[i].replace(/^--/, '');
+    if (BOOLEAN_FLAGS.includes(key)) { out[key] = true; i += 1; } else { out[key] = argv[i + 1]; i += 2; }
+  }
   return out;
 }
 
@@ -49,12 +57,19 @@ async function main() {
   if (!USERNAME.test(username)) throw new Error('--username must be 2-32 letters, digits, dot, dash or underscore');
   if (!name || name.length > 60) throw new Error('--name is required (max 60 characters)');
   if (target !== 'local' && target !== 'remote') throw new Error('--target must be "local" or "remote"');
+  const course = opts.course ?? 'mexican';
+  if (!COURSES.includes(course)) throw new Error(`--course must be one of: ${COURSES.join(', ')}`);
+  const nameOnly = opts['no-password'] === true;
 
-  const password = process.env.CREATE_USER_PASSWORD ?? await readPassword(`Password for ${username} (10+ characters): `);
-  const hash = await hashPassword(password);
-  const sql = `INSERT INTO users (id, username, display_name, password_hash, created_ms)
-VALUES (${sqlText(randomUUID())}, ${sqlText(username)}, ${sqlText(name)}, ${sqlText(hash)}, ${Date.now()})
-ON CONFLICT(username) DO UPDATE SET display_name = excluded.display_name, password_hash = excluded.password_hash;
+  let hash = '';
+  if (!nameOnly) {
+    const password = process.env.CREATE_USER_PASSWORD ?? await readPassword(`Password for ${username} (10+ characters): `);
+    hash = await hashPassword(password);
+  }
+  const sql = `INSERT INTO users (id, username, display_name, password_hash, created_ms, course, password_required)
+VALUES (${sqlText(randomUUID())}, ${sqlText(username)}, ${sqlText(name)}, ${sqlText(hash)}, ${Date.now()}, ${sqlText(course)}, ${nameOnly ? 0 : 1})
+ON CONFLICT(username) DO UPDATE SET display_name = excluded.display_name, password_hash = excluded.password_hash,
+  course = excluded.course, password_required = excluded.password_required;
 DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE username = ${sqlText(username)});
 `;
 
@@ -66,7 +81,8 @@ DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE username = ${s
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-  console.log(`Account "${username}" is ready on ${target}. Existing sessions for it were signed out.`);
+  const how = nameOnly ? 'signs in with the name only' : 'signs in with a password';
+  console.log(`Account "${username}" (${course}, ${how}) is ready on ${target}. Existing sessions for it were signed out.`);
 }
 
 main().catch(err => {

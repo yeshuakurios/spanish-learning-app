@@ -51,13 +51,24 @@ export async function currentUser(request, env, now) {
   if (!token) return null;
   const tokenHash = await sha256Hex(token);
   const row = await env.DB.prepare(
-    'SELECT u.id, u.username, u.display_name, s.last_seen_ms FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?',
+    'SELECT u.id, u.username, u.display_name, u.course, s.last_seen_ms FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?',
   ).bind(tokenHash).first();
   if (!row) return null;
   if (now - row.last_seen_ms > 24 * 60 * 60 * 1000) {
     await env.DB.prepare('UPDATE sessions SET last_seen_ms = ? WHERE token_hash = ?').bind(now, tokenHash).run();
   }
-  return { user: { id: row.id, username: row.username, displayName: row.display_name }, tokenHash };
+  return { user: publicUser(row), tokenHash };
+}
+
+/** The user as the client sees it. Never includes the password hash. */
+const publicUser = row => ({ id: row.id, username: row.username, displayName: row.display_name, course: row.course });
+
+async function startSession(user, env, now) {
+  await env.DB.prepare('DELETE FROM login_failures WHERE username = ?').bind(user.username).run();
+  const token = randomToken();
+  await env.DB.prepare('INSERT INTO sessions (token_hash, user_id, created_ms, last_seen_ms) VALUES (?, ?, ?, ?)')
+    .bind(await sha256Hex(token), user.id, now, now).run();
+  return json({ user: publicUser(user) }, 200, { 'set-cookie': sessionCookie(token) });
 }
 
 async function login(request, env, now) {
@@ -68,8 +79,8 @@ async function login(request, env, now) {
   try { body = await request.json(); } catch { return fail(400, 'invalid JSON'); }
   const username = typeof body?.username === 'string' ? body.username.trim() : '';
   const password = typeof body?.password === 'string' ? body.password : '';
-  if (!USERNAME.test(username) || password.length < 1 || password.length > 256) {
-    return fail(400, 'username or password missing');
+  if (!USERNAME.test(username) || password.length > 256) {
+    return fail(400, 'enter your username');
   }
 
   const throttle = await env.DB.prepare('SELECT failures, locked_until_ms FROM login_failures WHERE username = ?')
@@ -78,8 +89,16 @@ async function login(request, env, now) {
     return fail(429, 'too many failed attempts, try again in a few minutes');
   }
 
-  const user = await env.DB.prepare('SELECT id, username, display_name, password_hash FROM users WHERE username = ?')
-    .bind(username).first();
+  const user = await env.DB.prepare(
+    'SELECT id, username, display_name, course, password_hash, password_required FROM users WHERE username = ?',
+  ).bind(username).first();
+
+  // Name-only accounts sign in with the name alone.
+  if (user && user.password_required === 0) return startSession(user, env, now);
+
+  // Without a password, ask for one. Unknown names get the same answer, so this does not reveal which accounts exist.
+  if (!password) return json({ passwordRequired: true }, 200);
+
   // Verify even for unknown usernames so the response time does not reveal which accounts exist.
   const ok = await verifyPassword(password, user?.password_hash ?? await getDummyHash());
   if (!user || !ok) {
@@ -91,16 +110,7 @@ async function login(request, env, now) {
     ).bind(username, failures >= LOCK_AFTER ? 0 : failures, lockedUntil).run();
     return fail(401, 'wrong username or password');
   }
-
-  await env.DB.prepare('DELETE FROM login_failures WHERE username = ?').bind(username).run();
-  const token = randomToken();
-  await env.DB.prepare('INSERT INTO sessions (token_hash, user_id, created_ms, last_seen_ms) VALUES (?, ?, ?, ?)')
-    .bind(await sha256Hex(token), user.id, now, now).run();
-  return json(
-    { user: { id: user.id, username: user.username, displayName: user.display_name } },
-    200,
-    { 'set-cookie': sessionCookie(token) },
-  );
+  return startSession(user, env, now);
 }
 
 async function logout(request, env, now) {

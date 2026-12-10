@@ -7,9 +7,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon.svg', 'icons/icon-180.png'],
       manifest: {
-        name: 'Mexican Spanish at Home',
+        name: 'Spanish at Home',
         short_name: 'Español',
-        description: 'Ten new words and one grammar rule a day, about five minutes, colloquial Mexican Spanish.',
+        description: 'Ten new words and one grammar rule a day, about five minutes, colloquial Spanish for Mexican and Puerto Rican courses.',
         start_url: '/',
         scope: '/',
         display: 'standalone',
