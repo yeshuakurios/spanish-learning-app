@@ -4,7 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   plugins: [
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['icons/icon.svg', 'icons/icon-180.png'],
       manifest: {
         name: 'Spanish at Home',
@@ -24,6 +24,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        // Take over open pages once the user taps Update (the worker only activates on that message).
+        clientsClaim: true,
         navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest,woff2}'],
       },

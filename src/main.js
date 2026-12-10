@@ -1,6 +1,6 @@
 import './styles.css';
-import { registerSW } from 'virtual:pwa-register';
+import { watchForUpdates } from './ui/update-banner.js';
 import { start } from './ui/app.js';
 
-registerSW({ immediate: true });
+watchForUpdates();
 start();

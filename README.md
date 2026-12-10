@@ -76,6 +76,8 @@ The D1 database `spanish-learning` already exists in the Cloudflare account (its
 
 The UI follows the Duolingo pattern (not its branding): a winding **lesson path** on the Learn tab with a node per lesson (finished, current with a progress ring, locked), a bottom **tab bar** (Learn, Review, Progress, Profile), chunky 3D buttons, and a **bottom answer sheet** that turns green or red after each answer. Lessons, reviews and tests hide the tab bar and show a close button. Colours and the Nunito font (bundled in `src/fonts`, OFL licence alongside) are set in `src/styles.css`. Light and dark follow the phone. There is no mascot, and no hearts or leaderboards.
 
+**Updates.** The service worker downloads a new version in the background and waits. A blue *New version ready* banner appears (it checks hourly and whenever the app comes to the front); tapping **Update** activates it and reloads. Nothing reloads on its own, so a lesson in progress is safe.
+
 ## Tests
 
     npm test          # content build, unit tests, API tests against SQLite with the real migrations

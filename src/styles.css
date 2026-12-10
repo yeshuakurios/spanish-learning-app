@@ -218,3 +218,16 @@ input:focus { outline: none; border-color: var(--blue); background: var(--blue-s
   body { font-size: 18px; }
 }
 .flag-sm { font-size: 1.5rem; line-height: 1; }
+
+/* New-version banner, above the tab bar */
+.update-banner { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tab-h) + var(--safe-bottom) + .6rem); z-index: 40; display: flex; align-items: center; gap: .6rem; width: min(32rem, calc(100% - 1.5rem)); background: var(--blue); color: #fff; border-radius: 16px; padding: .5rem .6rem .5rem 1rem; box-shadow: 0 4px 0 var(--blue-dark); font-weight: 800; }
+.update-banner span { flex: 1; }
+.update-banner .btn-primary { min-height: 40px; padding: .4rem 1rem; background: #fff; color: var(--blue-dark); box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+.update-banner .btn-ghost { color: #fff; min-height: 40px; padding: .2rem .6rem; }
+
+
+
+
+
+
+
